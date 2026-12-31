@@ -75,20 +75,41 @@
     }
     .btn-accent:hover { opacity: 0.92; }
 
+    .nav-bar-wrap {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 8%, var(--surface)) 0%, color-mix(in srgb, var(--primary) 3%, var(--surface-alt)) 100%);
+      border-top: 1px solid var(--border);
+    }
     .tab-btn {
       color: var(--text-muted);
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s ease;
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.85rem;
+      margin: 0.35rem 0;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
       white-space: nowrap;
+      font-weight: 500;
+    }
+    .tab-btn:hover {
+      background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+      color: var(--text);
     }
     .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+      background-color: var(--primary);
+      color: #FFFFFF;
       font-weight: 600;
+      box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--primary) 55%, transparent);
     }
     html[data-theme="dark"] .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .card-header-band {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 9%, var(--surface)) 0%, color-mix(in srgb, var(--primary) 3%, var(--surface-alt)) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header-band-accent {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, var(--surface)) 0%, color-mix(in srgb, var(--primary) 4%, var(--surface-alt)) 100%);
+      border-bottom: 1px solid var(--border);
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -203,30 +224,32 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-5 overflow-x-auto border-t" style="border-color: var(--border);" aria-label="Navigasi Utama">
-      <button type="button" class="tab-btn active py-2.5 text-sm flex items-center gap-1.5" data-tab="dashboard">
+    <div class="nav-bar-wrap">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 sm:gap-2 overflow-x-auto" aria-label="Navigasi Utama">
+      <button type="button" class="tab-btn active text-sm flex items-center gap-1.5" data-tab="dashboard">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
         <span>Dashboard</span>
       </button>
-      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="jadwal">
+      <button type="button" class="tab-btn text-sm flex items-center gap-1.5" data-tab="jadwal">
         <i data-lucide="calendar-clock" class="w-4 h-4"></i>
         <span>Jadwal Bel</span>
       </button>
-      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="audio">
+      <button type="button" class="tab-btn text-sm flex items-center gap-1.5" data-tab="audio">
         <i data-lucide="music" class="w-4 h-4"></i>
         <span>Manajemen Audio</span>
       </button>
-      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="tema">
+      <button type="button" class="tab-btn text-sm flex items-center gap-1.5" data-tab="tema">
         <i data-lucide="palette" class="w-4 h-4"></i>
         <span>Tema &amp; Pengaturan</span>
         <i data-lucide="lock" id="lockIconTema" class="w-3 h-3 opacity-70"></i>
       </button>
-      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="log">
+      <button type="button" class="tab-btn text-sm flex items-center gap-1.5" data-tab="log">
         <i data-lucide="history" class="w-4 h-4"></i>
         <span>Log &amp; Aktifitas</span>
         <i data-lucide="lock" id="lockIconLog" class="w-3 h-3 opacity-70"></i>
       </button>
     </nav>
+    </div>
   </header>
 
   <!-- Main Content -->
@@ -275,7 +298,7 @@
                 <span id="standbyLabel">Menunggu Aktivasi</span>
               </div>
               <div class="flex items-center gap-1.5 hero-glass px-2.5 py-1 rounded-lg">
-                <label for="dashboardProfileSelect" class="text-[11px] font-medium text-white/80">Profil:</label>
+                <label for="dashboardProfileSelect" class="text-[11px] font-medium text-white/80">Profil<span id="autoDayBadge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-emerald-400/30 text-emerald-100 text-[9px] font-bold">AUTO</span>:</label>
                 <select id="dashboardProfileSelect" class="px-1.5 py-0.5 text-xs font-semibold rounded bg-white/90 text-slate-900 border-0"></select>
               </div>
             </div>
@@ -429,7 +452,7 @@
 
       <!-- Agenda Jadwal Hari Ini -->
       <div class="card overflow-hidden">
-        <div class="p-4 sm:px-5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+        <div class="card-header-band p-4 sm:px-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">Daftar Bel Profil Aktif</h2>
             <p class="text-xs" style="color: var(--text-muted);">Klik tombol putar untuk menguji bunyi pada baris tertentu.</p>
@@ -480,9 +503,44 @@
         </div>
       </div>
 
+      <!-- Auto-Profil Berdasarkan Hari -->
+      <div class="card overflow-hidden">
+        <div class="card-header-band px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="calendar-sync" class="w-4 h-4" style="color: var(--primary);"></i>
+              Auto-Profil Berdasarkan Hari
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted);">Otomatis mengganti profil bel mengikuti hari lokal (WIB/WITA/WIT). Pilih manual di Dashboard jika sedang Ujian/PTS.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg border" style="border-color: var(--border); background-color: var(--surface);">
+            <input type="checkbox" id="autoProfileByDayToggle" class="w-4 h-4" />
+            <span>Aktifkan Otomatis</span>
+          </label>
+        </div>
+        <div class="p-4 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="dayMapSeninKamis" class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Senin – Kamis</label>
+            <select id="dayMapSeninKamis" class="w-full px-2.5 py-1.5 text-xs font-medium"></select>
+          </div>
+          <div>
+            <label for="dayMapJumat" class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Jumat</label>
+            <select id="dayMapJumat" class="w-full px-2.5 py-1.5 text-xs font-medium"></select>
+          </div>
+          <div>
+            <label for="dayMapSabtu" class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Sabtu</label>
+            <select id="dayMapSabtu" class="w-full px-2.5 py-1.5 text-xs font-medium"></select>
+          </div>
+          <div>
+            <label for="dayMapMinggu" class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Minggu</label>
+            <select id="dayMapMinggu" class="w-full px-2.5 py-1.5 text-xs font-medium"></select>
+          </div>
+        </div>
+      </div>
+
       <!-- Slot Audio Pra-Bel Pertama (Murattal / Lagu Kebangsaan) -->
-      <div class="card p-4 sm:p-5 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="card overflow-hidden">
+        <div class="card-header-band-accent px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold flex items-center gap-1.5">
               <i data-lucide="headphones" class="w-4 h-4" style="color: var(--primary);"></i>
@@ -496,6 +554,7 @@
           </label>
         </div>
 
+        <div class="p-4 sm:p-5 space-y-3.5">
         <form id="praBelForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
           <div class="lg:col-span-3">
             <label for="praBelLabelInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Label Audio Pra-Bel</label>
@@ -537,16 +596,18 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
 
       <!-- Form Tambah / Edit Jadwal -->
-      <div class="card p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
+      <div class="card overflow-hidden">
+        <div class="card-header-band px-4 sm:px-5 py-3 flex items-center justify-between">
           <h2 class="text-sm font-bold" id="scheduleFormTitle">Tambah Jadwal Bel Baru</h2>
           <button type="button" id="cancelEditBtn" class="hidden text-xs font-semibold px-2.5 py-1 rounded-md border" style="border-color: var(--border); color: var(--text-muted);">
             Batal Edit
           </button>
         </div>
+        <div class="p-4 sm:p-5">
         <form id="scheduleForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <input type="hidden" id="editScheduleId" value="" />
           <div class="sm:col-span-2">
@@ -568,11 +629,12 @@
             </button>
           </div>
         </form>
+        </div>
       </div>
 
       <!-- Tabel CRUD -->
       <div class="card overflow-hidden">
-        <div class="p-4 sm:px-5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+        <div class="card-header-band p-4 sm:px-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold" id="crudTableTitle">Jadwal: Senin–Kamis</h2>
             <p class="text-xs" style="color: var(--text-muted);">Perubahan tersimpan otomatis di penyimpanan lokal perangkat.</p>
@@ -902,7 +964,7 @@
 
         <!-- Riwayat Pemutaran -->
         <div class="lg:col-span-2 card overflow-hidden flex flex-col">
-          <div class="p-4 sm:px-5 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+          <div class="card-header-band p-4 sm:px-5 flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold">Riwayat Pemutaran Bel</h2>
               <p class="text-xs" style="color: var(--text-muted);">Mencatat bel otomatis maupun manual beserta sumber audio.</p>
@@ -1059,6 +1121,13 @@
           lastSyncStatus: 'Belum dikonfigurasi',
           pendingPush: false
         },
+        autoProfileByDay: true,
+        dayProfileMap: {
+          monThu: 'senin-kamis',
+          fri: 'jumat',
+          sat: 'sabtu',
+          sun: 'libur'
+        },
         profilAktif: 'senin-kamis',
         profilNames: {
           'senin-kamis': 'Senin–Kamis',
@@ -1151,6 +1220,8 @@
               ? parsed.audioCatalog
               : cloneDeep(DEFAULT_AUDIO_CATALOG),
             praBel: Object.assign({}, DEFAULT_STATE.praBel, parsed.praBel || {}),
+            autoProfileByDay: parsed.autoProfileByDay !== undefined ? Boolean(parsed.autoProfileByDay) : true,
+            dayProfileMap: Object.assign({}, DEFAULT_STATE.dayProfileMap, parsed.dayProfileMap || {}),
             sync: Object.assign({}, DEFAULT_STATE.sync, parsed.sync || {}),
             profilNames: Object.assign({}, DEFAULT_STATE.profilNames, parsed.profilNames || {}),
             profilJadwal: parsed.profilJadwal && Object.keys(parsed.profilJadwal).length
@@ -1791,6 +1862,8 @@
           audio: cloneDeep(appState.audio),
           audioCatalog: cloneDeep(getAudioCatalog()),
           praBel: cloneDeep(appState.praBel || DEFAULT_STATE.praBel),
+          autoProfileByDay: !!appState.autoProfileByDay,
+          dayProfileMap: cloneDeep(appState.dayProfileMap || DEFAULT_STATE.dayProfileMap),
           profilAktif: appState.profilAktif,
           profilNames: cloneDeep(appState.profilNames),
           profilJadwal: cloneDeep(appState.profilJadwal)
@@ -1820,6 +1893,12 @@
           if (data.praBel && typeof data.praBel === 'object') {
             appState.praBel = Object.assign({}, DEFAULT_STATE.praBel, data.praBel);
             renderPraBelUI();
+          }
+          if (data.autoProfileByDay !== undefined) {
+            appState.autoProfileByDay = Boolean(data.autoProfileByDay);
+          }
+          if (data.dayProfileMap && typeof data.dayProfileMap === 'object') {
+            appState.dayProfileMap = Object.assign({}, DEFAULT_STATE.dayProfileMap, data.dayProfileMap);
           }
           if (data.profilNames && typeof data.profilNames === 'object') {
             appState.profilNames = Object.assign({}, data.profilNames);
@@ -1971,6 +2050,68 @@
         return list.slice().sort((a, b) => a.waktu.localeCompare(b.waktu));
       }
 
+      function getZonedWeekday(date) {
+        const tz = appState.zonaWaktu || 'Asia/Jakarta';
+        try {
+          const wd = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(date);
+          if (wd === 'Fri') return 'fri';
+          if (wd === 'Sat') return 'sat';
+          if (wd === 'Sun') return 'sun';
+          return 'monThu';
+        } catch (e) {
+          const d = date.getDay();
+          if (d === 5) return 'fri';
+          if (d === 6) return 'sat';
+          if (d === 0) return 'sun';
+          return 'monThu';
+        }
+      }
+
+      function applyAutoProfileByDay(showNotice = false) {
+        const badge = document.getElementById('autoDayBadge');
+        if (badge) badge.classList.toggle('hidden', !appState.autoProfileByDay);
+        if (!appState.autoProfileByDay) return false;
+        const bucket = getZonedWeekday(getNowDate());
+        const map = appState.dayProfileMap || DEFAULT_STATE.dayProfileMap;
+        const target = map[bucket];
+        if (!target || target === 'libur') return false;
+        if (appState.profilJadwal[target] && appState.profilAktif !== target) {
+          appState.profilAktif = target;
+          saveState(true);
+          renderProfileControls();
+          renderDashboardSchedule();
+          renderPraBelUI();
+          if (showNotice) {
+            showToast(`Auto-Profil: beralih ke "${appState.profilNames[target] || target}".`, 'info');
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function renderDayProfileSelectors() {
+        const tgl = document.getElementById('autoProfileByDayToggle');
+        if (tgl) tgl.checked = !!appState.autoProfileByDay;
+        const badge = document.getElementById('autoDayBadge');
+        if (badge) badge.classList.toggle('hidden', !appState.autoProfileByDay);
+        const keys = Object.keys(appState.profilJadwal);
+        const map = appState.dayProfileMap || DEFAULT_STATE.dayProfileMap;
+        const defs = [
+          { id: 'dayMapSeninKamis', field: 'monThu', allowLibur: false },
+          { id: 'dayMapJumat', field: 'fri', allowLibur: false },
+          { id: 'dayMapSabtu', field: 'sat', allowLibur: true },
+          { id: 'dayMapMinggu', field: 'sun', allowLibur: true }
+        ];
+        defs.forEach(d => {
+          const el = document.getElementById(d.id);
+          if (!el) return;
+          let opts = d.allowLibur ? `<option value="libur">— Libur / Tidak Otomatis —</option>` : '';
+          opts += keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(appState.profilNames[k] || k)}</option>`).join('');
+          el.innerHTML = opts;
+          el.value = map[d.field] || (d.allowLibur ? 'libur' : keys[0]);
+        });
+      }
+
       function renderProfileControls() {
         const keys = Object.keys(appState.profilJadwal);
         // Dashboard select
@@ -2013,6 +2154,7 @@
           setBtn.style.opacity = setBtn.disabled ? '0.5' : '1';
           setBtn.textContent = setBtn.disabled ? 'Profil Sedang Aktif' : 'Jadikan Profil Aktif';
         }
+        renderDayProfileSelectors();
       }
 
       function renderAudioSelect() {
@@ -2504,8 +2646,9 @@
           }
         });
 
-        // Refresh status tabel saat ganti menit
+        // Refresh status tabel & cek Auto-Profil Harian saat ganti menit
         if (parts.second === '00') {
+          applyAutoProfileByDay(true);
           renderDashboardSchedule();
         }
 
@@ -2828,6 +2971,8 @@ function readStateFromSheets() {
       },
       audioCatalog: settings.audioCatalog_json ? JSON.parse(settings.audioCatalog_json) : undefined,
       praBel: settings.praBel_json ? JSON.parse(settings.praBel_json) : undefined,
+      autoProfileByDay: settings.autoProfileByDay !== undefined ? String(settings.autoProfileByDay).toLowerCase() !== 'false' : undefined,
+      dayProfileMap: settings.dayProfileMap_json ? JSON.parse(settings.dayProfileMap_json) : undefined,
       profilAktif: settings.profilAktif || 'senin-kamis',
       profilNames: profilNames,
       profilJadwal: profilJadwal
@@ -2879,6 +3024,8 @@ function doPost(e) {
       ['audio_fallbackWebAudio', (data.audio && data.audio.fallbackWebAudio !== undefined) ? data.audio.fallbackWebAudio : true],
       ['audioCatalog_json', data.audioCatalog ? JSON.stringify(data.audioCatalog) : ''],
       ['praBel_json', data.praBel ? JSON.stringify(data.praBel) : ''],
+      ['autoProfileByDay', data.autoProfileByDay !== undefined ? data.autoProfileByDay : true],
+      ['dayProfileMap_json', data.dayProfileMap ? JSON.stringify(data.dayProfileMap) : ''],
       ['profilAktif', data.profilAktif || 'senin-kamis']
     ];
     shSet.getRange(2, 1, kv.length, 2).setValues(kv);
@@ -3193,16 +3340,41 @@ function doPost(e) {
           showToast(editKey ? `Audio "${name}" diperbarui.` : `Audio "${name}" ditambahkan ke Bank Suara.`, 'success');
         });
 
-        // Dashboard Profile switch
+        // Auto-Profil Berdasarkan Hari Events
+        document.getElementById('autoProfileByDayToggle').addEventListener('change', (e) => {
+          appState.autoProfileByDay = e.target.checked;
+          if (appState.autoProfileByDay) applyAutoProfileByDay(true);
+          saveState();
+          renderDayProfileSelectors();
+          showToast(appState.autoProfileByDay ? 'Auto-Profil Harian diaktifkan.' : 'Auto-Profil Harian dinonaktifkan (mode manual).', 'info');
+        });
+        [
+          ['dayMapSeninKamis', 'monThu'],
+          ['dayMapJumat', 'fri'],
+          ['dayMapSabtu', 'sat'],
+          ['dayMapMinggu', 'sun']
+        ].forEach(([id, field]) => {
+          document.getElementById(id).addEventListener('change', (e) => {
+            if (!appState.dayProfileMap) appState.dayProfileMap = cloneDeep(DEFAULT_STATE.dayProfileMap);
+            appState.dayProfileMap[field] = e.target.value;
+            if (appState.autoProfileByDay) applyAutoProfileByDay(true);
+            saveState();
+          });
+        });
+
+        // Dashboard Profile switch (manual override pauses auto-switch)
         document.getElementById('dashboardProfileSelect').addEventListener('change', (e) => {
           appState.profilAktif = e.target.value;
           editingProfileKey = e.target.value;
+          const pausedNote = appState.autoProfileByDay ? ' (Auto-Profil dijeda)' : '';
+          appState.autoProfileByDay = false;
           saveState();
           renderProfileControls();
           renderCrudTable();
           renderDashboardSchedule();
+          renderPraBelUI();
           tickClock();
-          showToast(`Profil aktif diubah ke ${appState.profilNames[appState.profilAktif] || appState.profilAktif}.`, 'info');
+          showToast(`Profil aktif diubah ke ${appState.profilNames[appState.profilAktif] || appState.profilAktif}${pausedNote}.`, 'info');
         });
 
         // CRUD Schedule Form
@@ -3280,14 +3452,17 @@ function doPost(e) {
         document.getElementById('praBelStopBtn').addEventListener('click', stopManualPra);
         document.getElementById('dashPraBelStopBtn').addEventListener('click', stopManualPra);
 
-        // Set Active Profile
+        // Set Active Profile (manual override pauses auto-switch)
         document.getElementById('setActiveProfileBtn').addEventListener('click', () => {
           appState.profilAktif = editingProfileKey;
+          const pausedNote = appState.autoProfileByDay ? ' (Auto-Profil dijeda)' : '';
+          appState.autoProfileByDay = false;
           saveState();
           renderProfileControls();
           renderDashboardSchedule();
+          renderPraBelUI();
           tickClock();
-          showToast(`Profil "${appState.profilNames[editingProfileKey]}" sekarang aktif.`, 'success');
+          showToast(`Profil "${appState.profilNames[editingProfileKey]}" sekarang aktif${pausedNote}.`, 'success');
         });
 
         // Delete Profile
@@ -3503,6 +3678,7 @@ function doPost(e) {
         renderThemePresets();
         renderAudioSelect();
         syncSettingsInputs();
+        applyAutoProfileByDay(false);
         renderProfileControls();
         renderDashboardSchedule();
         renderCrudTable();
