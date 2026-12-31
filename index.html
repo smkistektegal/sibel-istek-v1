@@ -579,6 +579,46 @@
           </div>
         </form>
 
+        <!-- Audio Pra-Bel Per Hari Efektif -->
+        <div class="card-alt p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5" style="color: var(--primary);"></i>
+              Audio Pra-Bel Berdasarkan Hari Efektif
+            </span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold" style="color: var(--text-muted);">
+              <input type="checkbox" id="praBelUseDayToggle" checked class="w-3.5 h-3.5" />
+              <span>Bedakan audio tiap hari</span>
+            </label>
+          </div>
+          <div id="praBelDayGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div>
+              <label for="praDayMon" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Senin</label>
+              <select id="praDayMon" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
+            </div>
+            <div>
+              <label for="praDayTue" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Selasa</label>
+              <select id="praDayTue" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
+            </div>
+            <div>
+              <label for="praDayWed" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Rabu</label>
+              <select id="praDayWed" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
+            </div>
+            <div>
+              <label for="praDayThu" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Kamis</label>
+              <select id="praDayThu" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
+            </div>
+            <div>
+              <label for="praDayFri" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Jumat</label>
+              <select id="praDayFri" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
+            </div>
+            <div>
+              <label for="praDaySat" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Sabtu</label>
+              <select id="praDaySat" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
+            </div>
+          </div>
+        </div>
+
         <div class="card-alt px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-3 flex-wrap">
             <span id="praBelPreviewText" class="font-semibold" style="color: var(--primary);">Jadwal Otomatis: —</span>
@@ -1107,6 +1147,15 @@
           aktif: true,
           label: 'Murattal / Lagu Kebangsaan',
           audioKey: 'pra_bel_pagi',
+          useAudioByDay: true,
+          audioByDay: {
+            mon: 'pra_bel_pagi',
+            tue: 'pra_bel_pagi',
+            wed: 'pra_bel_pagi',
+            thu: 'pra_bel_pagi',
+            fri: 'pra_bel_pagi',
+            sat: 'pra_bel_pagi'
+          },
           durasiMenit: 15,
           berhentiSebelumMenit: 5,
           loop: true
@@ -1219,7 +1268,9 @@
             audioCatalog: Array.isArray(parsed.audioCatalog) && parsed.audioCatalog.length
               ? parsed.audioCatalog
               : cloneDeep(DEFAULT_AUDIO_CATALOG),
-            praBel: Object.assign({}, DEFAULT_STATE.praBel, parsed.praBel || {}),
+            praBel: Object.assign({}, DEFAULT_STATE.praBel, parsed.praBel || {}, {
+              audioByDay: Object.assign({}, DEFAULT_STATE.praBel.audioByDay, (parsed.praBel && parsed.praBel.audioByDay) || {})
+            }),
             autoProfileByDay: parsed.autoProfileByDay !== undefined ? Boolean(parsed.autoProfileByDay) : true,
             dayProfileMap: Object.assign({}, DEFAULT_STATE.dayProfileMap, parsed.dayProfileMap || {}),
             sync: Object.assign({}, DEFAULT_STATE.sync, parsed.sync || {}),
@@ -1327,6 +1378,31 @@
           };
         } catch (e) {
           if (badge) badge.textContent = 'Fallback Sintetis';
+        }
+      }
+
+      async function ensureAudioUrlOffline(key) {
+        if (activeObjectUrls[key]) return activeObjectUrls[key];
+        try {
+          const db = await openAudioDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = function () {
+              const item = req.result;
+              if (item && item.blob) {
+                const url = URL.createObjectURL(item.blob);
+                activeObjectUrls[key] = url;
+                customAudioMeta[key] = { name: item.name, size: item.size, type: item.type };
+                resolve(url);
+              } else {
+                resolve(null);
+              }
+            };
+            req.onerror = () => resolve(null);
+          });
+        } catch (e) {
+          return null;
         }
       }
 
@@ -1442,9 +1518,12 @@
         return getAudioCatalog().find(a => a.key === key) || null;
       }
 
-      function playBell(audioKey, label, mode) {
+      async function playBell(audioKey, label, mode) {
         const vol = appState.audio.volume;
-        const customUrl = activeObjectUrls[audioKey];
+        let customUrl = activeObjectUrls[audioKey];
+        if (!customUrl) {
+          customUrl = await ensureAudioUrlOffline(audioKey);
+        }
         const metaItem = getAudioItem(audioKey);
         const synthKey = (metaItem && metaItem.synth) || audioKey;
         let sourceDesc = 'Web Audio Sintetis';
@@ -1519,13 +1598,43 @@
         };
       }
 
-      function startPraBelAudio(mode = 'Otomatis (Pra-Bel)') {
+      function getZonedDayKey(date) {
+        const tz = appState.zonaWaktu || 'Asia/Jakarta';
+        const map = { Mon: 'mon', Tue: 'tue', Wed: 'wed', Thu: 'thu', Fri: 'fri', Sat: 'sat', Sun: 'sun' };
+        try {
+          const wd = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(date);
+          return map[wd] || 'mon';
+        } catch (e) {
+          const arr = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+          return arr[date.getDay()] || 'mon';
+        }
+      }
+
+      function getZonedDayLabel(dayKey) {
+        const names = { mon: 'Senin', tue: 'Selasa', wed: 'Rabu', thu: 'Kamis', fri: 'Jumat', sat: 'Sabtu', sun: 'Minggu' };
+        return names[dayKey] || dayKey;
+      }
+
+      function getPraBelAudioKeyForDate(date) {
         const cfg = appState.praBel || DEFAULT_STATE.praBel;
+        if (cfg.useAudioByDay && cfg.audioByDay) {
+          const dk = getZonedDayKey(date);
+          if (cfg.audioByDay[dk]) return cfg.audioByDay[dk];
+        }
+        return cfg.audioKey || 'pra_bel_pagi';
+      }
+
+      async function startPraBelAudio(mode = 'Otomatis (Pra-Bel)') {
+        const cfg = appState.praBel || DEFAULT_STATE.praBel;
+        const targetKey = getPraBelAudioKeyForDate(getNowDate());
         if (praBelFadeTimer) { clearInterval(praBelFadeTimer); praBelFadeTimer = null; }
         stopPraBelAudio(true);
 
         const vol = Math.max(0, Math.min(1, appState.audio.volume || 0.85));
-        const customUrl = activeObjectUrls[cfg.audioKey];
+        let customUrl = activeObjectUrls[targetKey];
+        if (!customUrl) {
+          customUrl = await ensureAudioUrlOffline(targetKey);
+        }
         let sourceDesc = 'Web Audio Sintetis';
 
         if (customUrl) {
@@ -1534,7 +1643,7 @@
           el.loop = cfg.loop !== false;
           praBelAudioEl = el;
           praBelIsPlaying = true;
-          sourceDesc = `File Lokal (${(customAudioMeta[cfg.audioKey] && customAudioMeta[cfg.audioKey].name) || cfg.audioKey})`;
+          sourceDesc = `File Lokal (${(customAudioMeta[targetKey] && customAudioMeta[targetKey].name) || targetKey})`;
           el.addEventListener('ended', () => {
             if (!el.loop) {
               praBelIsPlaying = false;
@@ -1543,12 +1652,12 @@
           });
           el.play().catch(() => {
             if (appState.audio.fallbackWebAudio) {
-              const item = getAudioItem(cfg.audioKey);
+              const item = getAudioItem(targetKey);
               playSynthBell((item && item.synth) || 'chime_soft', vol);
             }
           });
         } else if (appState.audio.fallbackWebAudio) {
-          const item = getAudioItem(cfg.audioKey);
+          const item = getAudioItem(targetKey);
           playSynthBell((item && item.synth) || 'chime_soft', vol);
           praBelIsPlaying = true;
         } else {
@@ -2161,13 +2270,26 @@
         const optionsHtml = getAudioCatalog().map(a =>
           `<option value="${escapeHtml(a.key)}">${escapeHtml(a.name)}</option>`
         ).join('');
-        ['schedAudio', 'praBelAudioSelect'].forEach(id => {
+        const dayIds = {
+          praDayMon: 'mon',
+          praDayTue: 'tue',
+          praDayWed: 'wed',
+          praDayThu: 'thu',
+          praDayFri: 'fri',
+          praDaySat: 'sat'
+        };
+        ['schedAudio', 'praBelAudioSelect', ...Object.keys(dayIds)].forEach(id => {
           const sel = document.getElementById(id);
           if (!sel) return;
           const prev = sel.value;
           sel.innerHTML = optionsHtml;
           if (id === 'praBelAudioSelect') {
             const target = (appState.praBel && appState.praBel.audioKey) || prev;
+            if (target && getAudioItem(target)) sel.value = target;
+          } else if (dayIds[id]) {
+            const dk = dayIds[id];
+            const map = (appState.praBel && appState.praBel.audioByDay) || {};
+            const target = map[dk] || (appState.praBel && appState.praBel.audioKey) || 'pra_bel_pagi';
             if (target && getAudioItem(target)) sel.value = target;
           } else if (prev && getAudioItem(prev)) {
             sel.value = prev;
@@ -2191,7 +2313,22 @@
         if (lp) lp.checked = cfg.loop !== false;
         const sel = document.getElementById('praBelAudioSelect');
         if (sel && getAudioItem(cfg.audioKey)) sel.value = cfg.audioKey;
+        const useDayEl = document.getElementById('praBelUseDayToggle');
+        if (useDayEl) useDayEl.checked = cfg.useAudioByDay !== false;
+        const dayGrid = document.getElementById('praBelDayGrid');
+        if (dayGrid) dayGrid.classList.toggle('opacity-50', cfg.useAudioByDay === false);
+        const dayMap = cfg.audioByDay || {};
+        [['praDayMon','mon'],['praDayTue','tue'],['praDayWed','wed'],['praDayThu','thu'],['praDayFri','fri'],['praDaySat','sat']].forEach(([id, dk]) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.disabled = cfg.useAudioByDay === false;
+            const val = dayMap[dk] || cfg.audioKey || 'pra_bel_pagi';
+            if (getAudioItem(val)) el.value = val;
+          }
+        });
 
+        const todayKey = getPraBelAudioKeyForDate(getNowDate());
+        const todayLabel = getZonedDayLabel(getZonedDayKey(getNowDate()));
         const preview = document.getElementById('praBelPreviewText');
         const dashTitle = document.getElementById('dashPraBelTitle');
         const dashBadge = document.getElementById('dashPraBelBadge');
@@ -2200,9 +2337,9 @@
         if (dashTitle) dashTitle.textContent = `Pra-Bel: ${cfg.label || 'Murattal / Lagu Kebangsaan'}`;
 
         if (win) {
-          const text = `Jadwal Otomatis: ${win.startText} – ${win.stopText} (berhenti ${win.stopBeforeMin} mnt sebelum ${win.firstBell.waktu})`;
+          const text = `Jadwal Otomatis: ${win.startText} – ${win.stopText} (berhenti ${win.stopBeforeMin} mnt sebelum ${win.firstBell.waktu}) • ${todayLabel}: ${getAudioName(todayKey)}`;
           if (preview) preview.textContent = cfg.aktif ? text : `Nonaktif • ${text}`;
-          if (dashDetail) dashDetail.textContent = `${win.startText}–${win.stopText} • Berhenti ${win.stopBeforeMin} mnt sebelum ${win.firstBell.label} (${win.firstBell.waktu}) • ${getAudioName(cfg.audioKey)}`;
+          if (dashDetail) dashDetail.textContent = `${win.startText}–${win.stopText} • Berhenti ${win.stopBeforeMin} mnt sebelum ${win.firstBell.label} (${win.firstBell.waktu}) • ${getAudioName(todayKey)}`;
         } else {
           if (preview) preview.textContent = 'Belum ada jadwal bel aktif sebagai acuan bel pertama.';
           if (dashDetail) dashDetail.textContent = 'Tambahkan minimal 1 jadwal aktif pada profil ini.';
@@ -3419,6 +3556,15 @@ function doPost(e) {
             aktif: document.getElementById('praBelActiveToggle').checked,
             label: document.getElementById('praBelLabelInput').value.trim() || 'Murattal / Lagu Kebangsaan',
             audioKey: document.getElementById('praBelAudioSelect').value || 'pra_bel_pagi',
+            useAudioByDay: document.getElementById('praBelUseDayToggle').checked,
+            audioByDay: {
+              mon: document.getElementById('praDayMon').value || 'pra_bel_pagi',
+              tue: document.getElementById('praDayTue').value || 'pra_bel_pagi',
+              wed: document.getElementById('praDayWed').value || 'pra_bel_pagi',
+              thu: document.getElementById('praDayThu').value || 'pra_bel_pagi',
+              fri: document.getElementById('praDayFri').value || 'pra_bel_pagi',
+              sat: document.getElementById('praDaySat').value || 'pra_bel_pagi'
+            },
             durasiMenit: Math.max(1, Math.min(120, Number(document.getElementById('praBelDurationInput').value) || 15)),
             berhentiSebelumMenit: Math.max(0, Math.min(60, Number(document.getElementById('praBelStopBeforeInput').value) || 0)),
             loop: document.getElementById('praBelLoopToggle').checked
@@ -3435,6 +3581,10 @@ function doPost(e) {
         });
         document.getElementById('praBelActiveToggle').addEventListener('change', savePraBel);
         document.getElementById('praBelLoopToggle').addEventListener('change', savePraBel);
+        document.getElementById('praBelUseDayToggle').addEventListener('change', savePraBel);
+        ['praDayMon','praDayTue','praDayWed','praDayThu','praDayFri','praDaySat'].forEach(id => {
+          document.getElementById(id).addEventListener('change', savePraBel);
+        });
         ['praBelDurationInput', 'praBelStopBeforeInput'].forEach(id => {
           document.getElementById(id).addEventListener('input', () => {
             if (!appState.praBel) appState.praBel = cloneDeep(DEFAULT_STATE.praBel);
@@ -3698,6 +3848,14 @@ function doPost(e) {
             pullFromGAS(true);
           }
         }
+        // Buka kunci AudioContext otomatis pada klik/sentuh pertama pengguna
+        const unlockOnce = () => {
+          ensureAudioContext();
+          document.removeEventListener('pointerdown', unlockOnce);
+          document.removeEventListener('keydown', unlockOnce);
+        };
+        document.addEventListener('pointerdown', unlockOnce, { once: true });
+        document.addEventListener('keydown', unlockOnce, { once: true });
         refreshIcons();
       }
 
