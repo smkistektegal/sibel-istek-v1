@@ -578,6 +578,9 @@
             <p class="text-xs" style="color: var(--text-muted);">Perubahan tersimpan otomatis di penyimpanan lokal perangkat.</p>
           </div>
           <div class="flex items-center gap-2">
+            <button type="button" id="editProfileNameBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1" style="border-color: var(--border); background-color: var(--surface-alt);" title="Edit nama profil ini">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Nama
+            </button>
             <button type="button" id="setActiveProfileBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-accent">
               Jadikan Profil Aktif
             </button>
@@ -930,14 +933,14 @@
   <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="card w-full max-w-sm p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold">Buat Profil Jadwal Baru</h3>
+        <h3 class="text-sm font-bold" id="profileModalTitle">Buat Profil Jadwal Baru</h3>
         <button type="button" id="closeProfileModalBtn" class="p-1 rounded hover:opacity-70">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div>
         <label for="newProfileNameInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nama Profil</label>
-        <input type="text" id="newProfileNameInput" placeholder="Contoh: Ramadhan / Ujian" class="w-full px-3 py-2 text-sm" />
+        <input type="text" id="newProfileNameInput" placeholder="Contoh: Ramadhan / Ujian PTS" class="w-full px-3 py-2 text-sm" />
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" id="cancelProfileModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border);">Batal</button>
@@ -1060,7 +1063,8 @@
         profilNames: {
           'senin-kamis': 'Senin–Kamis',
           'jumat': 'Jumat',
-          'ujian': 'Ujian'
+          'sabtu': 'Sabtu',
+          'ujian': 'Ujian / PTS'
         },
         profilJadwal: {
           'senin-kamis': [
@@ -3310,33 +3314,58 @@ function doPost(e) {
           });
         });
 
-        // Add Profile Modal
+        // Add / Rename Profile Modal
         const profModal = document.getElementById('profileModal');
+        let profileModalMode = 'add';
         const closeProfModal = () => {
           profModal.classList.add('hidden');
           profModal.classList.remove('flex');
         };
         document.getElementById('addProfileBtn').addEventListener('click', () => {
+          profileModalMode = 'add';
+          document.getElementById('profileModalTitle').textContent = 'Buat Profil Jadwal Baru';
+          document.getElementById('confirmAddProfileBtn').textContent = 'Tambah Profil';
           document.getElementById('newProfileNameInput').value = '';
           profModal.classList.remove('hidden');
           profModal.classList.add('flex');
           document.getElementById('newProfileNameInput').focus();
+        });
+        document.getElementById('editProfileNameBtn').addEventListener('click', () => {
+          profileModalMode = 'edit';
+          document.getElementById('profileModalTitle').textContent = 'Edit Nama Profil';
+          document.getElementById('confirmAddProfileBtn').textContent = 'Simpan Nama';
+          document.getElementById('newProfileNameInput').value = appState.profilNames[editingProfileKey] || editingProfileKey;
+          profModal.classList.remove('hidden');
+          profModal.classList.add('flex');
+          const inp = document.getElementById('newProfileNameInput');
+          inp.focus();
+          inp.select();
         });
         document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfModal);
         document.getElementById('cancelProfileModalBtn').addEventListener('click', closeProfModal);
         document.getElementById('confirmAddProfileBtn').addEventListener('click', () => {
           const rawName = document.getElementById('newProfileNameInput').value.trim();
           if (!rawName) return;
-          const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `profil-${Date.now()}`;
-          const finalKey = appState.profilJadwal[slug] ? `${slug}-${Date.now().toString().slice(-3)}` : slug;
-          appState.profilJadwal[finalKey] = [];
-          appState.profilNames[finalKey] = rawName;
-          editingProfileKey = finalKey;
-          saveState();
-          closeProfModal();
-          renderProfileControls();
-          renderCrudTable();
-          showToast(`Profil "${rawName}" dibuat.`, 'success');
+          if (profileModalMode === 'edit') {
+            appState.profilNames[editingProfileKey] = rawName;
+            saveState();
+            closeProfModal();
+            renderProfileControls();
+            renderDashboardSchedule();
+            renderCrudTable();
+            showToast(`Nama profil diubah menjadi "${rawName}".`, 'success');
+          } else {
+            const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `profil-${Date.now()}`;
+            const finalKey = appState.profilJadwal[slug] ? `${slug}-${Date.now().toString().slice(-3)}` : slug;
+            appState.profilJadwal[finalKey] = [];
+            appState.profilNames[finalKey] = rawName;
+            editingProfileKey = finalKey;
+            saveState();
+            closeProfModal();
+            renderProfileControls();
+            renderCrudTable();
+            showToast(`Profil "${rawName}" dibuat.`, 'success');
+          }
         });
 
         // Export / Import
