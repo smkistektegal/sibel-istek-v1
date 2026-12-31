@@ -591,32 +591,8 @@
               <span>Bedakan audio tiap hari</span>
             </label>
           </div>
-          <div id="praBelDayGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            <div>
-              <label for="praDayMon" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Senin</label>
-              <select id="praDayMon" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
-            </div>
-            <div>
-              <label for="praDayTue" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Selasa</label>
-              <select id="praDayTue" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
-            </div>
-            <div>
-              <label for="praDayWed" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Rabu</label>
-              <select id="praDayWed" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
-            </div>
-            <div>
-              <label for="praDayThu" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Kamis</label>
-              <select id="praDayThu" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
-            </div>
-            <div>
-              <label for="praDayFri" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Jumat</label>
-              <select id="praDayFri" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
-            </div>
-            <div>
-              <label for="praDaySat" class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Sabtu</label>
-              <select id="praDaySat" class="w-full px-2 py-1.5 text-[11px] font-medium"></select>
-            </div>
-          </div>
+          <p class="text-[11px]" style="color: var(--text-muted);">Unggah file <strong>MP3/WAV/OGG</strong> langsung untuk masing-masing hari. File disimpan di <strong>storage lokal browser (IndexedDB)</strong> agar otomatis berputar saat offline.</p>
+          <div id="praBelDayGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
         <div class="card-alt px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1149,12 +1125,12 @@
           audioKey: 'pra_bel_pagi',
           useAudioByDay: true,
           audioByDay: {
-            mon: 'pra_bel_pagi',
-            tue: 'pra_bel_pagi',
-            wed: 'pra_bel_pagi',
-            thu: 'pra_bel_pagi',
-            fri: 'pra_bel_pagi',
-            sat: 'pra_bel_pagi'
+            mon: 'pra_bel_mon',
+            tue: 'pra_bel_tue',
+            wed: 'pra_bel_wed',
+            thu: 'pra_bel_thu',
+            fri: 'pra_bel_fri',
+            sat: 'pra_bel_sat'
           },
           durasiMenit: 15,
           berhentiSebelumMenit: 5,
@@ -1372,6 +1348,7 @@
                 : 'Siap Offline';
             }
             renderAudioBank();
+            renderPraBelDayUploads();
           };
           req.onerror = function () {
             if (badge) badge.textContent = 'Fallback Sintetis';
@@ -1617,9 +1594,13 @@
 
       function getPraBelAudioKeyForDate(date) {
         const cfg = appState.praBel || DEFAULT_STATE.praBel;
-        if (cfg.useAudioByDay && cfg.audioByDay) {
+        if (cfg.useAudioByDay) {
           const dk = getZonedDayKey(date);
-          if (cfg.audioByDay[dk]) return cfg.audioByDay[dk];
+          const dayKey = `pra_bel_${dk}`;
+          if (dk !== 'sun' && (customAudioMeta[dayKey] || activeObjectUrls[dayKey])) {
+            return dayKey;
+          }
+          if (cfg.audioByDay && cfg.audioByDay[dk]) return cfg.audioByDay[dk];
         }
         return cfg.audioKey || 'pra_bel_pagi';
       }
@@ -2270,15 +2251,7 @@
         const optionsHtml = getAudioCatalog().map(a =>
           `<option value="${escapeHtml(a.key)}">${escapeHtml(a.name)}</option>`
         ).join('');
-        const dayIds = {
-          praDayMon: 'mon',
-          praDayTue: 'tue',
-          praDayWed: 'wed',
-          praDayThu: 'thu',
-          praDayFri: 'fri',
-          praDaySat: 'sat'
-        };
-        ['schedAudio', 'praBelAudioSelect', ...Object.keys(dayIds)].forEach(id => {
+        ['schedAudio', 'praBelAudioSelect'].forEach(id => {
           const sel = document.getElementById(id);
           if (!sel) return;
           const prev = sel.value;
@@ -2286,15 +2259,111 @@
           if (id === 'praBelAudioSelect') {
             const target = (appState.praBel && appState.praBel.audioKey) || prev;
             if (target && getAudioItem(target)) sel.value = target;
-          } else if (dayIds[id]) {
-            const dk = dayIds[id];
-            const map = (appState.praBel && appState.praBel.audioByDay) || {};
-            const target = map[dk] || (appState.praBel && appState.praBel.audioKey) || 'pra_bel_pagi';
-            if (target && getAudioItem(target)) sel.value = target;
           } else if (prev && getAudioItem(prev)) {
             sel.value = prev;
           }
         });
+      }
+
+      function renderPraBelDayUploads() {
+        const grid = document.getElementById('praBelDayGrid');
+        if (!grid) return;
+        const cfg = appState.praBel || DEFAULT_STATE.praBel;
+        const disabled = cfg.useAudioByDay === false;
+        const days = [
+          { dk: 'mon', label: 'Senin' },
+          { dk: 'tue', label: 'Selasa' },
+          { dk: 'wed', label: 'Rabu' },
+          { dk: 'thu', label: 'Kamis' },
+          { dk: 'fri', label: 'Jumat' },
+          { dk: 'sat', label: 'Sabtu' }
+        ];
+        const todayDk = getZonedDayKey(getNowDate());
+
+        grid.innerHTML = days.map(d => {
+          const idbKey = `pra_bel_${d.dk}`;
+          const meta = customAudioMeta[idbKey];
+          const sizeStr = meta
+            ? (meta.size >= 1048576 ? `${(meta.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(meta.size / 1024))} KB`)
+            : '';
+          const isToday = todayDk === d.dk;
+          return `
+            <div class="rounded-xl p-3 border flex flex-col justify-between gap-2" style="background-color: var(--surface); border-color: ${isToday ? 'var(--primary)' : 'var(--border)'}; ${disabled ? 'opacity:0.5;pointer-events:none;' : ''}">
+              <div class="min-w-0">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-xs font-bold flex items-center gap-1.5">
+                    ${d.label}
+                    ${isToday ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold text-white" style="background-color: var(--primary);">HARI INI</span>' : ''}
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${meta ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
+                    ${meta ? `Lokal • ${sizeStr}` : 'Belum ada MP3'}
+                  </span>
+                </div>
+                <p class="text-[11px] mt-1 truncate" style="color: var(--text-muted);" title="${meta ? escapeHtml(meta.name) : ''}">
+                  ${meta ? escapeHtml(meta.name) : 'Pakai audio default Pra-Bel'}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="flex-1 text-center px-2 py-1 rounded-md text-[11px] font-semibold border cursor-pointer hover:opacity-85 inline-flex items-center justify-center gap-1" style="border-color: var(--border); background-color: var(--surface-alt);">
+                  <i data-lucide="upload" class="w-3 h-3" style="color: var(--primary);"></i>
+                  <span>${meta ? 'Ganti MP3' : 'Unggah MP3'}</span>
+                  <input type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/*" class="pra-day-upload hidden" data-key="${idbKey}" data-day="${d.label}" />
+                </label>
+                ${meta ? `
+                  <button type="button" class="pra-day-play p-1.5 rounded-md btn-primary" data-key="${idbKey}" data-day="${d.label}" title="Uji putar ${d.label}">
+                    <i data-lucide="play" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" class="pra-day-del p-1.5 rounded-md border hover:opacity-80" style="border-color: var(--border); color: var(--danger);" data-key="${idbKey}" data-day="${d.label}" title="Hapus file ${d.label}">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.pra-day-upload').forEach(inp => {
+          inp.addEventListener('change', async () => {
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            const key = inp.getAttribute('data-key');
+            const dayLabel = inp.getAttribute('data-day');
+            try {
+              await saveAudioBlob(key, file);
+              await loadAllAudioBlobs();
+              renderPraBelUI();
+              showToast(`MP3 Pra-Bel hari ${dayLabel} ("${file.name}") tersimpan di storage lokal.`, 'success');
+            } catch (e) {
+              showToast(`Gagal menyimpan MP3 hari ${dayLabel}.`, 'error');
+            }
+            inp.value = '';
+          });
+        });
+
+        grid.querySelectorAll('.pra-day-play').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-key');
+            const dayLabel = btn.getAttribute('data-day');
+            playBell(key, `Preview Pra-Bel ${dayLabel}`, 'Preview');
+          });
+        });
+
+        grid.querySelectorAll('.pra-day-del').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const key = btn.getAttribute('data-key');
+            const dayLabel = btn.getAttribute('data-day');
+            try {
+              await deleteAudioBlob(key);
+              await loadAllAudioBlobs();
+              renderPraBelUI();
+              showToast(`MP3 Pra-Bel hari ${dayLabel} dihapus.`, 'info');
+            } catch (e) {
+              showToast('Gagal menghapus file MP3.', 'error');
+            }
+          });
+        });
+
+        refreshIcons();
       }
 
       function renderPraBelUI() {
@@ -2317,15 +2386,7 @@
         if (useDayEl) useDayEl.checked = cfg.useAudioByDay !== false;
         const dayGrid = document.getElementById('praBelDayGrid');
         if (dayGrid) dayGrid.classList.toggle('opacity-50', cfg.useAudioByDay === false);
-        const dayMap = cfg.audioByDay || {};
-        [['praDayMon','mon'],['praDayTue','tue'],['praDayWed','wed'],['praDayThu','thu'],['praDayFri','fri'],['praDaySat','sat']].forEach(([id, dk]) => {
-          const el = document.getElementById(id);
-          if (el) {
-            el.disabled = cfg.useAudioByDay === false;
-            const val = dayMap[dk] || cfg.audioKey || 'pra_bel_pagi';
-            if (getAudioItem(val)) el.value = val;
-          }
-        });
+        renderPraBelDayUploads();
 
         const todayKey = getPraBelAudioKeyForDate(getNowDate());
         const todayLabel = getZonedDayLabel(getZonedDayKey(getNowDate()));
@@ -3558,12 +3619,12 @@ function doPost(e) {
             audioKey: document.getElementById('praBelAudioSelect').value || 'pra_bel_pagi',
             useAudioByDay: document.getElementById('praBelUseDayToggle').checked,
             audioByDay: {
-              mon: document.getElementById('praDayMon').value || 'pra_bel_pagi',
-              tue: document.getElementById('praDayTue').value || 'pra_bel_pagi',
-              wed: document.getElementById('praDayWed').value || 'pra_bel_pagi',
-              thu: document.getElementById('praDayThu').value || 'pra_bel_pagi',
-              fri: document.getElementById('praDayFri').value || 'pra_bel_pagi',
-              sat: document.getElementById('praDaySat').value || 'pra_bel_pagi'
+              mon: 'pra_bel_mon',
+              tue: 'pra_bel_tue',
+              wed: 'pra_bel_wed',
+              thu: 'pra_bel_thu',
+              fri: 'pra_bel_fri',
+              sat: 'pra_bel_sat'
             },
             durasiMenit: Math.max(1, Math.min(120, Number(document.getElementById('praBelDurationInput').value) || 15)),
             berhentiSebelumMenit: Math.max(0, Math.min(60, Number(document.getElementById('praBelStopBeforeInput').value) || 0)),
@@ -3582,9 +3643,7 @@ function doPost(e) {
         document.getElementById('praBelActiveToggle').addEventListener('change', savePraBel);
         document.getElementById('praBelLoopToggle').addEventListener('change', savePraBel);
         document.getElementById('praBelUseDayToggle').addEventListener('change', savePraBel);
-        ['praDayMon','praDayTue','praDayWed','praDayThu','praDayFri','praDaySat'].forEach(id => {
-          document.getElementById(id).addEventListener('change', savePraBel);
-        });
+
         ['praBelDurationInput', 'praBelStopBeforeInput'].forEach(id => {
           document.getElementById(id).addEventListener('input', () => {
             if (!appState.praBel) appState.praBel = cloneDeep(DEFAULT_STATE.praBel);
