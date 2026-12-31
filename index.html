@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F4C81" id="metaThemeColor" />
+  <meta name="description" content="Sistem Manajemen Bel Otomatis (SIBEL) SMK ISTEK Tegal — Online & Offline PWA" />
+  <title>SIBEL — SMK ISTEK Tegal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #0F4C81;
+      --primary-hover: #0B3A63;
+      --primary-soft: #E8F1F8;
+      --accent: #EAB308;
+      --accent-soft: #FEF9C3;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #D97706;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-alt: #1E293B;
+      --border: #263348;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary-soft: rgba(15, 76, 129, 0.28);
+      --accent-soft: rgba(234, 179, 8, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+    }
+
+    .card-alt {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #0F172A;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:hover { opacity: 0.92; }
+
+    .tab-btn {
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+    html[data-theme="dark"] .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+      70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    input[type="text"],
+    input[type="time"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 0.5rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b" style="background-color: var(--surface); border-color: var(--border);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white font-extrabold shadow-sm" style="background-color: var(--primary);">
+          <i data-lucide="bell-ring" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold truncate" id="schoolTitle">SIBEL SMK ISTEK Tegal</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--accent-soft); color: var(--text);">PWA</span>
+          </div>
+          <p class="text-xs truncate" style="color: var(--text-muted);">Sistem Manajemen Bel Otomatis • Online & Offline</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Status Koneksi -->
+        <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border" style="border-color: var(--border); background-color: var(--surface-alt);">
+          <span id="connectionDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="connectionText">Online</span>
+        </span>
+        <!-- Toggle Cache/Offline -->
+        <span id="cacheBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border" style="border-color: var(--border); background-color: var(--surface-alt); color: var(--text-muted);">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span id="cacheText">Penyimpanan Lokal Siap</span>
+        </span>
+        <!-- Toggle Dark/Light -->
+        <button id="toggleThemeModeBtn" type="button" class="p-2 rounded-lg border transition" style="border-color: var(--border); background-color: var(--surface-alt);" title="Ganti Mode Terang/Gelap" aria-label="Ganti Mode Terang/Gelap">
+          <i data-lucide="moon" id="themeModeIcon" class="w-4 h-4"></i>
+        </button>
+        <!-- Tombol Aktifkan Audio -->
+        <button id="armAudioBtn" type="button" class="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span id="armAudioText">Aktifkan Mode Siaga</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-5 overflow-x-auto border-t" style="border-color: var(--border);" aria-label="Navigasi Utama">
+      <button type="button" class="tab-btn active py-2.5 text-sm flex items-center gap-1.5" data-tab="dashboard">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="jadwal">
+        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+        <span>Jadwal Bel</span>
+      </button>
+      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="audio">
+        <i data-lucide="music" class="w-4 h-4"></i>
+        <span>Manajemen Audio</span>
+      </button>
+      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="tema">
+        <i data-lucide="palette" class="w-4 h-4"></i>
+        <span>Tema & Pengaturan</span>
+      </button>
+      <button type="button" class="tab-btn py-2.5 text-sm flex items-center gap-1.5" data-tab="log">
+        <i data-lucide="history" class="w-4 h-4"></i>
+        <span>Log & Uji Coba</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Banner Simulasi Waktu (tampil jika simulasi aktif) -->
+    <div id="simBanner" class="hidden rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm font-medium border" style="background-color: var(--accent-soft); border-color: var(--accent); color: #0F172A;">
+      <div class="flex items-center gap-2">
+        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        <span>Mode Simulasi Waktu Aktif: Jam berjalan dari waktu uji coba.</span>
+      </div>
+      <button type="button" id="stopSimBannerBtn" class="px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-semibold hover:opacity-90">
+        Kembali ke Waktu Asli
+      </button>
+    </div>
+
+    <!-- Banner Status Audio Autoplay -->
+    <div id="audioNoticeBanner" class="rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm border" style="background-color: var(--primary-soft); border-color: var(--border);">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 shrink-0" style="color: var(--primary);"></i>
+        <span>Klik <strong>Aktifkan Mode Siaga</strong> sekali agar browser mengizinkan pemutaran bel otomatis sesuai kebijakan autoplay.</span>
+      </div>
+      <button type="button" id="dismissNoticeArmBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold btn-primary">
+        Aktifkan Sekarang
+      </button>
+    </div>
+
+    <!-- TAB: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Hero Clock & Next Bell -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 card p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full opacity-10 pointer-events-none" style="background-color: var(--primary);"></div>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);" id="clockSourceLabel">Waktu Lokal Perangkat (WIB)</p>
+              <div class="text-4xl sm:text-6xl font-extrabold tracking-tight tabular-nums mt-1" id="liveClock">00:00:00</div>
+              <p class="text-sm mt-1.5 font-medium" style="color: var(--text-muted);" id="liveDate">Memuat tanggal...</p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border" style="border-color: var(--border); background-color: var(--surface-alt);">
+                <span id="standbyDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span id="standbyLabel">Menunggu Aktivasi</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="dashboardProfileSelect" class="text-xs font-medium" style="color: var(--text-muted);">Profil:</label>
+                <select id="dashboardProfileSelect" class="px-2.5 py-1 text-xs font-semibold"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-4 items-center" style="border-color: var(--border);">
+            <div class="sm:col-span-2">
+              <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted);">Bel Berikutnya</p>
+              <div class="flex items-baseline gap-2.5 mt-1 flex-wrap">
+                <span class="text-lg sm:text-xl font-bold" id="nextBellLabel">Tidak ada jadwal aktif</span>
+                <span class="text-sm font-semibold px-2 py-0.5 rounded-md tabular-nums" style="background-color: var(--accent-soft); color: #0F172A;" id="nextBellTime">--:--</span>
+              </div>
+              <p class="text-xs mt-1" style="color: var(--text-muted);" id="nextBellAudio">Audio: —</p>
+            </div>
+            <div class="sm:text-right">
+              <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted);">Hitung Mundur</p>
+              <div class="text-2xl sm:text-3xl font-extrabold tabular-nums mt-0.5" style="color: var(--primary);" id="nextBellCountdown">--:--:--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Manual Override -->
+        <div class="card p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-4 h-4" style="color: var(--accent);"></i>
+                Kontrol Manual Cepat
+              </h2>
+              <button type="button" id="stopAudioBtn" class="text-xs font-semibold px-2 py-1 rounded-md border hover:opacity-80" style="border-color: var(--border); color: var(--danger);">
+                Hentikan Audio
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" class="manual-bell-btn card-alt p-3 text-left hover:opacity-90 transition flex flex-col gap-1" data-audio="bel_masuk" data-label="Bel Masuk (Manual)">
+                <i data-lucide="door-open" class="w-4 h-4" style="color: var(--primary);"></i>
+                <span class="text-xs font-bold">Bel Masuk</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">Mulai KBM</span>
+              </button>
+              <button type="button" class="manual-bell-btn card-alt p-3 text-left hover:opacity-90 transition flex flex-col gap-1" data-audio="bel_istirahat" data-label="Bel Istirahat (Manual)">
+                <i data-lucide="coffee" class="w-4 h-4 text-emerald-600"></i>
+                <span class="text-xs font-bold">Istirahat</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">Jeda Pelajaran</span>
+              </button>
+              <button type="button" class="manual-bell-btn card-alt p-3 text-left hover:opacity-90 transition flex flex-col gap-1" data-audio="bel_pulang" data-label="Bel Pulang (Manual)">
+                <i data-lucide="home" class="w-4 h-4 text-amber-600"></i>
+                <span class="text-xs font-bold">Pulang</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">Akhir KBM</span>
+              </button>
+              <button type="button" class="manual-bell-btn card-alt p-3 text-left hover:opacity-90 transition flex flex-col gap-1" data-audio="sirine_darurat" data-label="Sirine Darurat (Manual)" style="border-color: #FCA5A5;">
+                <i data-lucide="siren" class="w-4 h-4 text-red-600"></i>
+                <span class="text-xs font-bold text-red-600">Darurat</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">Evakuasi / Apel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--border);">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <i data-lucide="volume-1" class="w-4 h-4 shrink-0" style="color: var(--text-muted);"></i>
+              <input type="range" id="quickVolumeSlider" min="0" max="100" value="85" class="w-full accent-sky-700" aria-label="Volume Bel" />
+              <span id="quickVolumeLabel" class="text-xs font-semibold tabular-nums w-9 text-right">85%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-4">
+          <p class="text-xs font-medium" style="color: var(--text-muted);">Profil Aktif</p>
+          <p class="text-lg font-bold mt-1 truncate" id="kpiProfileName">Senin–Kamis</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium" style="color: var(--text-muted);">Jadwal Aktif / Total</p>
+          <p class="text-lg font-bold mt-1 tabular-nums" id="kpiActiveCount">0 / 0</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium" style="color: var(--text-muted);">Bel Selesai Hari Ini</p>
+          <p class="text-lg font-bold mt-1 tabular-nums" id="kpiPassedCount">0</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-medium" style="color: var(--text-muted);">Cooldown Anti-Ganda</p>
+          <p class="text-lg font-bold mt-1 tabular-nums" id="kpiCooldown">65 dtk</p>
+        </div>
+      </div>
+
+      <!-- Agenda Jadwal Hari Ini -->
+      <div class="card overflow-hidden">
+        <div class="p-4 sm:px-5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+          <div>
+            <h2 class="text-sm font-bold">Daftar Bel Profil Aktif</h2>
+            <p class="text-xs" style="color: var(--text-muted);">Klik tombol putar untuk menguji bunyi pada baris tertentu.</p>
+          </div>
+          <button type="button" id="goToJadwalBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg btn-primary inline-flex items-center gap-1.5">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            Kelola Jadwal
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase" style="background-color: var(--surface-alt); color: var(--text-muted);">
+              <tr>
+                <th class="py-2.5 px-4">Waktu</th>
+                <th class="py-2.5 px-4">Keterangan / Jam Ke</th>
+                <th class="py-2.5 px-4">Audio</th>
+                <th class="py-2.5 px-4">Status</th>
+                <th class="py-2.5 px-4 text-right">Uji</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardScheduleBody" class="divide-y" style="border-color: var(--border);"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: JADWAL BEL -->
+    <section id="tab-jadwal" class="tab-panel hidden space-y-5">
+      <div class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider mr-1" style="color: var(--text-muted);">Profil Hari:</span>
+          <div id="profileTabs" class="flex flex-wrap items-center gap-1.5"></div>
+          <button type="button" id="addProfileBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1" style="border-color: var(--border); background-color: var(--surface-alt);">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Profil Baru
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor JSON
+          </button>
+          <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Ekspor CSV
+          </button>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5 cursor-pointer" style="border-color: var(--border); background-color: var(--surface-alt);">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Impor JSON/CSV
+            <input type="file" id="importFileInput" accept=".json,.csv" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Form Tambah / Edit Jadwal -->
+      <div class="card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold" id="scheduleFormTitle">Tambah Jadwal Bel Baru</h2>
+          <button type="button" id="cancelEditBtn" class="hidden text-xs font-semibold px-2.5 py-1 rounded-md border" style="border-color: var(--border); color: var(--text-muted);">
+            Batal Edit
+          </button>
+        </div>
+        <form id="scheduleForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <input type="hidden" id="editScheduleId" value="" />
+          <div class="sm:col-span-2">
+            <label for="schedTime" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Waktu (HH:MM)</label>
+            <input type="time" id="schedTime" required class="w-full px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="schedLabel" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Label / Jam Ke-</label>
+            <input type="text" id="schedLabel" placeholder="Contoh: Jam Pelajaran 1" required class="w-full px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="schedAudio" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Jenis Audio</label>
+            <select id="schedAudio" class="w-full px-3 py-2 text-sm"></select>
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2">
+            <button type="submit" class="btn-primary w-full px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span id="scheduleSubmitText">Simpan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel CRUD -->
+      <div class="card overflow-hidden">
+        <div class="p-4 sm:px-5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+          <div>
+            <h2 class="text-sm font-bold" id="crudTableTitle">Jadwal: Senin–Kamis</h2>
+            <p class="text-xs" style="color: var(--text-muted);">Perubahan tersimpan otomatis di penyimpanan lokal perangkat.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="setActiveProfileBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-accent">
+              Jadikan Profil Aktif
+            </button>
+            <button type="button" id="deleteProfileBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80" style="border-color: var(--border); color: var(--danger);" title="Hapus profil ini">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase" style="background-color: var(--surface-alt); color: var(--text-muted);">
+              <tr>
+                <th class="py-2.5 px-4">Aktif</th>
+                <th class="py-2.5 px-4">Waktu</th>
+                <th class="py-2.5 px-4">Keterangan / Jam Ke</th>
+                <th class="py-2.5 px-4">Audio Bel</th>
+                <th class="py-2.5 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="crudScheduleBody" class="divide-y" style="border-color: var(--border);"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: MANAJEMEN AUDIO -->
+    <section id="tab-audio" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Pengaturan Global Audio -->
+        <div class="card p-5 space-y-4">
+          <h2 class="text-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-4 h-4" style="color: var(--primary);"></i>
+            Pengaturan Audio Global
+          </h2>
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <label for="audioVolumeRange">Volume Utama</label>
+              <span id="audioVolumeLabel" class="tabular-nums font-bold">85%</span>
+            </div>
+            <input type="range" id="audioVolumeRange" min="0" max="100" value="85" class="w-full" />
+          </div>
+          <div>
+            <label for="cooldownInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Jeda Anti-Duplikasi / Cooldown (detik)</label>
+            <input type="number" id="cooldownInput" min="15" max="180" value="65" class="w-full px-3 py-2 text-sm tabular-nums" />
+            <p class="text-[11px] mt-1" style="color: var(--text-muted);">Mencegah bel berbunyi dua kali dalam satu menit yang sama.</p>
+          </div>
+          <label class="flex items-center justify-between gap-3 pt-2 border-t cursor-pointer" style="border-color: var(--border);">
+            <div>
+              <span class="text-xs font-semibold block">Fallback Web Audio API</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Putar nada sintetis jika file MP3/WAV belum diunggah</span>
+            </div>
+            <input type="checkbox" id="fallbackWebAudioToggle" checked class="w-4 h-4" />
+          </label>
+          <div class="pt-2 border-t flex items-center justify-between text-xs" style="border-color: var(--border);">
+            <span style="color: var(--text-muted);">Status IndexedDB Audio</span>
+            <span id="idbStatusBadge" class="font-semibold text-emerald-600">Siap Offline</span>
+          </div>
+        </div>
+
+        <!-- Daftar Koleksi Audio -->
+        <div class="lg:col-span-2 card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Bank Suara Bel (Bebas Tambah &amp; IndexedDB Offline)</h2>
+              <p class="text-xs" style="color: var(--text-muted);">Admin bebas menambah slot audio untuk tiap jam mulai, pergantian, atau selesai KBM. File MP3/WAV/OGG tersimpan lokal agar tetap aktif tanpa internet.</p>
+            </div>
+            <button type="button" id="stopAudioBtn2" class="text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border); color: var(--danger);">
+              Hentikan Suara
+            </button>
+          </div>
+
+          <!-- Form Tambah Audio Kustom -->
+          <form id="customAudioForm" class="card-alt p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5" id="customAudioFormTitle">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5" style="color: var(--primary);"></i>
+                Tambah Audio Baru
+              </span>
+              <button type="button" id="cancelAudioEditBtn" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded border" style="border-color: var(--border); color: var(--text-muted);">Batal Edit</button>
+            </div>
+            <input type="hidden" id="editAudioKey" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+              <div class="lg:col-span-4">
+                <label for="newAudioName" class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Nama Audio</label>
+                <input type="text" id="newAudioName" placeholder="Mis. Bel Masuk JP 1" required class="w-full px-2.5 py-1.5 text-xs" />
+              </div>
+              <div class="lg:col-span-4">
+                <label for="newAudioDesc" class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Keterangan (Opsional)</label>
+                <input type="text" id="newAudioDesc" placeholder="Mulai / pergantian / selesai KBM" class="w-full px-2.5 py-1.5 text-xs" />
+              </div>
+              <div class="lg:col-span-4">
+                <label for="newAudioSynth" class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Nada Cadangan (Jika Tanpa File)</label>
+                <select id="newAudioSynth" class="w-full px-2.5 py-1.5 text-xs">
+                  <option value="bel_masuk">Nada Bel Masuk</option>
+                  <option value="chime_soft">Nada Chime Lembut</option>
+                  <option value="bel_istirahat">Nada Istirahat</option>
+                  <option value="bel_ishoma">Nada ISHOMA</option>
+                  <option value="bel_pulang">Nada Bel Pulang</option>
+                  <option value="sirine_pagi">Nada Sirine Pagi</option>
+                  <option value="sirine_darurat">Nada Sirine Darurat</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface);">
+                <i data-lucide="file-audio" class="w-3.5 h-3.5" style="color: var(--primary);"></i>
+                <span id="newAudioFileLabel">Pilih File MP3/WAV/OGG (Opsional)</span>
+                <input type="file" id="newAudioFileInput" accept="audio/mpeg,audio/wav,audio/ogg,audio/*" class="hidden" />
+              </label>
+              <button type="submit" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span id="customAudioSubmitText">Tambah ke Bank Suara</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="audioBankList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: TEMA & PENGATURAN -->
+    <section id="tab-tema" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Kustomisasi Tema -->
+        <div class="card p-5 space-y-4">
+          <h2 class="text-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="palette" class="w-4 h-4" style="color: var(--primary);"></i>
+            Kustomisasi Tema Warna
+          </h2>
+          <div>
+            <p class="text-xs font-medium mb-2" style="color: var(--text-muted);">Preset Tema Sekolah</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="themePresetGrid"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 pt-2 border-t" style="border-color: var(--border);">
+            <div>
+              <label for="primaryColorPicker" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Warna Utama (Primary)</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="primaryColorPicker" value="#0F4C81" class="w-10 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                <input type="text" id="primaryColorHex" value="#0F4C81" class="w-full px-2.5 py-1.5 text-xs font-mono uppercase" />
+              </div>
+            </div>
+            <div>
+              <label for="accentColorPicker" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Warna Aksen (Accent)</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="accentColorPicker" value="#EAB308" class="w-10 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                <input type="text" id="accentColorHex" value="#EAB308" class="w-full px-2.5 py-1.5 text-xs font-mono uppercase" />
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border);">
+            <span class="text-xs font-medium">Mode Tampilan</span>
+            <div class="inline-flex rounded-lg p-1 border" style="border-color: var(--border); background-color: var(--surface-alt);">
+              <button type="button" id="modeLightBtn" class="px-3 py-1 rounded-md text-xs font-semibold">Terang</button>
+              <button type="button" id="modeDarkBtn" class="px-3 py-1 rounded-md text-xs font-semibold">Gelap</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identitas & PWA Info -->
+        <div class="card p-5 space-y-4">
+          <h2 class="text-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="school" class="w-4 h-4" style="color: var(--primary);"></i>
+            Identitas Sekolah & Mode PWA
+          </h2>
+          <div>
+            <label for="schoolNameInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nama Sekolah / Instansi</label>
+            <input type="text" id="schoolNameInput" class="w-full px-3 py-2 text-sm" value="SMK ISTEK Tegal" />
+          </div>
+          <div>
+            <label for="timezoneSelect" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Zona Waktu Operasional</label>
+            <select id="timezoneSelect" class="w-full px-3 py-2 text-sm">
+              <option value="Asia/Jakarta">WIB — Asia/Jakarta (Tegal)</option>
+              <option value="Asia/Makassar">WITA — Asia/Makassar</option>
+              <option value="Asia/Jayapura">WIT — Asia/Jayapura</option>
+            </select>
+          </div>
+          <div class="card-alt p-3.5 text-xs space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">Penyimpanan Tema & Jadwal</span>
+              <span class="font-semibold">localStorage (Lokal)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">Penyimpanan Audio Offline</span>
+              <span class="font-semibold">IndexedDB (Blob)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">Dukungan PWA Mandiri</span>
+              <span class="font-semibold" id="pwaSupportLabel">Manifest + SW Siap</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="downloadManifestBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+              <i data-lucide="file-code" class="w-3.5 h-3.5"></i> Unduh manifest.json
+            </button>
+            <button type="button" id="downloadSwBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Unduh sw.js
+            </button>
+            <button type="button" id="downloadGasBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Unduh Code.gs
+            </button>
+            <button type="button" id="resetDefaultBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5 ml-auto" style="border-color: var(--border); color: var(--danger);">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Default
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sinkronisasi Google Spreadsheet + Apps Script -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="cloud-cog" class="w-4 h-4" style="color: var(--primary);"></i>
+              Sinkronisasi Google Spreadsheet + Apps Script (Mode Online)
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted);">Hubungkan HTML di GitHub Pages dengan Web App Apps Script agar jadwal dan pengaturan guru/TU otomatis tersinkron saat online.</p>
+          </div>
+          <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border" style="border-color: var(--border); background-color: var(--surface-alt); color: var(--text-muted);">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="syncStatusText">Belum dikonfigurasi</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-7">
+            <label for="gasUrlInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">URL Web App Google Apps Script (/exec)</label>
+            <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 text-xs sm:text-sm font-mono" />
+          </div>
+          <div class="lg:col-span-3">
+            <label for="gasApiKeyInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Token / PIN (Opsional)</label>
+            <input type="text" id="gasApiKeyInput" placeholder="Mis. ISTEK2026" class="w-full px-3 py-2 text-xs sm:text-sm" />
+          </div>
+          <div class="lg:col-span-2">
+            <label for="syncIntervalSelect" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Interval Sync</label>
+            <select id="syncIntervalSelect" class="w-full px-3 py-2 text-xs sm:text-sm">
+              <option value="30">30 detik</option>
+              <option value="60">60 detik</option>
+              <option value="120">2 menit</option>
+              <option value="300">5 menit</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <label class="card-alt px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-semibold block">Auto-Tarik Saat Online</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Ambil pembaruan terbaru dari Sheets secara berkala</span>
+            </div>
+            <input type="checkbox" id="autoSyncToggle" checked class="w-4 h-4" />
+          </label>
+          <label class="card-alt px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-semibold block">Auto-Kirim Saat Diubah</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Simpan perubahan jadwal/tema ke Sheets saat online</span>
+            </div>
+            <input type="checkbox" id="autoPushToggle" checked class="w-4 h-4" />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--border);">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="saveGasConfigBtn" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan &amp; Uji Koneksi
+            </button>
+            <button type="button" id="pullGasBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Tarik dari Sheets
+            </button>
+            <button type="button" id="pushGasBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:opacity-80 inline-flex items-center gap-1.5" style="border-color: var(--border); background-color: var(--surface-alt);">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Kirim ke Sheets
+            </button>
+          </div>
+          <p class="text-[11px]" style="color: var(--text-muted);" id="lastSyncInfo">Sinkron terakhir: —</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: LOG & UJI COBA -->
+    <section id="tab-log" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Simulasi Waktu -->
+        <div class="card p-5 space-y-4">
+          <h2 class="text-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="flask-conical" class="w-4 h-4" style="color: var(--accent);"></i>
+            Panel Simulasi Waktu
+          </h2>
+          <p class="text-xs" style="color: var(--text-muted);">Uji pemutaran bel otomatis tanpa menunggu jam sebenarnya. Atur waktu beberapa detik sebelum jadwal bel.</p>
+          <div>
+            <label for="simTimeInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Mulai Dari Jam (HH:MM:SS)</label>
+            <input type="text" id="simTimeInput" value="07:14:55" placeholder="07:14:55" class="w-full px-3 py-2 text-sm tabular-nums font-mono" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="startSimBtn" class="btn-primary flex-1 px-3 py-2 rounded-lg text-xs font-semibold">
+              Mulai Simulasi
+            </button>
+            <button type="button" id="stopSimBtn" class="px-3 py-2 rounded-lg text-xs font-semibold border" style="border-color: var(--border);">
+              Hentikan
+            </button>
+          </div>
+          <div class="pt-3 border-t space-y-2" style="border-color: var(--border);">
+            <p class="text-xs font-medium" style="color: var(--text-muted);">Skenario Uji Cepat:</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="sim-preset-btn px-2.5 py-1 rounded-md text-xs border hover:opacity-80" style="border-color: var(--border); background-color: var(--surface-alt);" data-time="06:44:55">06:44:55 (Persiapan)</button>
+              <button type="button" class="sim-preset-btn px-2.5 py-1 rounded-md text-xs border hover:opacity-80" style="border-color: var(--border); background-color: var(--surface-alt);" data-time="07:14:55">07:14:55 (JP 1)</button>
+              <button type="button" class="sim-preset-btn px-2.5 py-1 rounded-md text-xs border hover:opacity-80" style="border-color: var(--border); background-color: var(--surface-alt);" data-time="09:44:55">09:44:55 (Istirahat)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Riwayat Pemutaran -->
+        <div class="lg:col-span-2 card overflow-hidden flex flex-col">
+          <div class="p-4 sm:px-5 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+            <div>
+              <h2 class="text-sm font-bold">Riwayat Pemutaran Bel</h2>
+              <p class="text-xs" style="color: var(--text-muted);">Mencatat bel otomatis maupun manual beserta sumber audio.</p>
+            </div>
+            <button type="button" id="clearLogBtn" class="text-xs font-semibold px-2.5 py-1 rounded-md border hover:opacity-80" style="border-color: var(--border); color: var(--danger);">
+              Bersihkan Log
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="text-xs uppercase sticky top-0" style="background-color: var(--surface-alt); color: var(--text-muted);">
+                <tr>
+                  <th class="py-2.5 px-4">Waktu</th>
+                  <th class="py-2.5 px-4">Keterangan</th>
+                  <th class="py-2.5 px-4">Audio</th>
+                  <th class="py-2.5 px-4">Mode</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody" class="divide-y" style="border-color: var(--border);"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Profil Baru -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="card w-full max-w-sm p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Buat Profil Jadwal Baru</h3>
+        <button type="button" id="closeProfileModalBtn" class="p-1 rounded hover:opacity-70">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div>
+        <label for="newProfileNameInput" class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nama Profil</label>
+        <input type="text" id="newProfileNameInput" placeholder="Contoh: Ramadhan / Ujian PTS" class="w-full px-3 py-2 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelProfileModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border);">Batal</button>
+        <button type="button" id="confirmAddProfileBtn" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Tambah Profil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="card w-full max-w-sm p-5 space-y-4 shadow-xl">
+      <h3 class="text-sm font-bold" id="confirmModalTitle">Konfirmasi</h3>
+      <p class="text-xs sm:text-sm" style="color: var(--text-muted);" id="confirmModalMessage"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="confirmModalCancelBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border);">Batal</button>
+        <button type="button" id="confirmModalOkBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:opacity-90">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sibel_smk_istek_tegal_v1';
+      const LOG_KEY = 'sibel_smk_istek_tegal_logs_v1';
+      const IDB_NAME = 'sibel_audio_db';
+      const IDB_STORE = 'audio_files';
+
+      const DEFAULT_AUDIO_CATALOG = [
+        { key: 'sirine_pagi', name: 'Sirine Pagi / Persiapan', desc: 'Persiapan baris & upacara pagi', synth: 'sirine_pagi' },
+        { key: 'bel_masuk', name: 'Bel Masuk KBM', desc: 'Awal pelajaran & selesai istirahat', synth: 'bel_masuk' },
+        { key: 'chime_soft', name: 'Chime Pergantian Jam', desc: 'Nada lembut pergantian jam pelajaran', synth: 'chime_soft' },
+        { key: 'bel_istirahat', name: 'Bel Istirahat', desc: 'Waktu istirahat siswa', synth: 'bel_istirahat' },
+        { key: 'bel_ishoma', name: 'Bel ISHOMA / Dzuhur', desc: 'Istirahat kedua & ibadah', synth: 'bel_ishoma' },
+        { key: 'bel_pulang', name: 'Bel Pulang Sekolah', desc: 'Penutup kegiatan belajar mengajar', synth: 'bel_pulang' },
+        { key: 'sirine_darurat', name: 'Sirine Darurat', desc: 'Evakuasi atau panggilan mendesak', synth: 'sirine_darurat' }
+      ];
+
+      const THEME_PRESETS = [
+        { name: 'ISTEK Biru', primary: '#0F4C81', accent: '#EAB308' },
+        { name: 'Hijau Vokasi', primary: '#166534', accent: '#F59E0B' },
+        { name: 'Maroon Elegan', primary: '#881337', accent: '#FACC15' },
+        { name: 'Teal Modern', primary: '#0F766E', accent: '#FB923C' },
+        { name: 'Indigo Malam', primary: '#3730A3', accent: '#38BDF8' },
+        { name: 'Slate Klasik', primary: '#334155', accent: '#22C55E' }
+      ];
+
+      const DEFAULT_STATE = {
+        sekolah: 'SMK ISTEK Tegal',
+        zonaWaktu: 'Asia/Jakarta',
+        tema: {
+          primary: '#0F4C81',
+          accent: '#EAB308',
+          mode: 'light'
+        },
+        audio: {
+          volume: 0.85,
+          cooldownDetik: 65,
+          fallbackWebAudio: true
+        },
+        audioCatalog: JSON.parse(JSON.stringify(DEFAULT_AUDIO_CATALOG)),
+        sync: {
+          gasUrl: '',
+          apiKey: '',
+          autoSync: true,
+          autoPush: true,
+          intervalDetik: 60,
+          lastSyncAt: '',
+          lastSyncStatus: 'Belum dikonfigurasi',
+          pendingPush: false
+        },
+        profilAktif: 'senin-kamis',
+        profilNames: {
+          'senin-kamis': 'Senin–Kamis',
+          'jumat': 'Jumat',
+          'sabtu': 'Sabtu',
+          'ujian': 'Ujian / PTS'
+        },
+        profilJadwal: {
+          'senin-kamis': [
+            { id: 'upacara', label: 'Upacara / Persiapan Baris', waktu: '06:45', audioKey: 'sirine_pagi', aktif: true },
+            { id: 'jp-1', label: 'Jam Pelajaran 1', waktu: '07:15', audioKey: 'bel_masuk', aktif: true },
+            { id: 'jp-2', label: 'Jam Pelajaran 2', waktu: '08:00', audioKey: 'chime_soft', aktif: true },
+            { id: 'jp-3', label: 'Jam Pelajaran 3', waktu: '08:45', audioKey: 'chime_soft', aktif: true },
+            { id: 'istirahat-1', label: 'Istirahat 1', waktu: '09:45', audioKey: 'bel_istirahat', aktif: true },
+            { id: 'jp-4', label: 'Jam Pelajaran 4', waktu: '10:15', audioKey: 'bel_masuk', aktif: true },
+            { id: 'jp-5', label: 'Jam Pelajaran 5', waktu: '11:00', audioKey: 'chime_soft', aktif: true },
+            { id: 'ishoma', label: 'Istirahat 2 / ISHOMA', waktu: '12:30', audioKey: 'bel_ishoma', aktif: true },
+            { id: 'jp-7', label: 'Jam Pelajaran 7', waktu: '13:15', audioKey: 'bel_masuk', aktif: true },
+            { id: 'pulang', label: 'Pulang Sekolah', waktu: '15:15', audioKey: 'bel_pulang', aktif: true }
+          ],
+          'jumat': [
+            { id: 'apel-jumat', label: 'Pembiasaan / Apel Jumat', waktu: '07:00', audioKey: 'sirine_pagi', aktif: true },
+            { id: 'jp-1-jumat', label: 'Jam Pelajaran 1', waktu: '07:30', audioKey: 'bel_masuk', aktif: true },
+            { id: 'istirahat-jumat', label: 'Istirahat Jumat', waktu: '09:30', audioKey: 'bel_istirahat', aktif: true },
+            { id: 'pulang-jumat', label: 'Pulang Jumat', waktu: '11:30', audioKey: 'bel_pulang', aktif: true }
+          ],
+          'sabtu': [
+            { id: 'ekskul-mulai', label: 'Persiapan Ekstrakurikuler', waktu: '07:30', audioKey: 'bel_masuk', aktif: true },
+            { id: 'ekskul-istirahat', label: 'Istirahat Singkat', waktu: '09:30', audioKey: 'bel_istirahat', aktif: true },
+            { id: 'ekskul-pulang', label: 'Selesai Ekstrakurikuler', waktu: '11:30', audioKey: 'bel_pulang', aktif: true }
+          ],
+          'ujian': [
+            { id: 'ujian-masuk', label: 'Peserta Masuk Ruangan', waktu: '07:15', audioKey: 'sirine_pagi', aktif: true },
+            { id: 'ujian-mulai', label: 'Mulai Sesi 1', waktu: '07:30', audioKey: 'bel_masuk', aktif: true },
+            { id: 'ujian-selesai-1', label: 'Selesai Sesi 1', waktu: '09:30', audioKey: 'bel_istirahat', aktif: true },
+            { id: 'ujian-mulai-2', label: 'Mulai Sesi 2', waktu: '10:00', audioKey: 'bel_masuk', aktif: true },
+            { id: 'ujian-pulang', label: 'Ujian Hari Ini Selesai', waktu: '12:00', audioKey: 'bel_pulang', aktif: true }
+          ]
+        }
+      };
+
+      // State Runtime
+      let appState = loadState();
+      let logs = loadLogs();
+      let editingProfileKey = appState.profilAktif;
+      let audioArmed = false;
+      let audioCtx = null;
+      let activeHtmlAudio = null;
+      let activeObjectUrls = {};
+      let customAudioMeta = {}; // key -> { name, size, type }
+      let lastTriggeredKeys = {}; // key -> timestamp ms
+      let simOffsetMs = null;
+      let simBaseTime = null;
+      let tickTimer = null;
+      let pendingConfirmAction = null;
+      let isSyncing = false;
+      let isApplyingRemote = false;
+      let pushDebounceTimer = null;
+      let syncTickCounter = 0;
+
+      // ---------- Helper Storage ----------
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+      function cloneDeep(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+      function loadState() {
+        const raw = safeGet(STORAGE_KEY);
+        if (!raw) return cloneDeep(DEFAULT_STATE);
+        try {
+          const parsed = JSON.parse(raw);
+          return Object.assign(cloneDeep(DEFAULT_STATE), parsed, {
+            tema: Object.assign({}, DEFAULT_STATE.tema, parsed.tema || {}),
+            audio: Object.assign({}, DEFAULT_STATE.audio, parsed.audio || {}),
+            audioCatalog: Array.isArray(parsed.audioCatalog) && parsed.audioCatalog.length
+              ? parsed.audioCatalog
+              : cloneDeep(DEFAULT_AUDIO_CATALOG),
+            sync: Object.assign({}, DEFAULT_STATE.sync, parsed.sync || {}),
+            profilNames: Object.assign({}, DEFAULT_STATE.profilNames, parsed.profilNames || {}),
+            profilJadwal: parsed.profilJadwal && Object.keys(parsed.profilJadwal).length
+              ? parsed.profilJadwal
+              : cloneDeep(DEFAULT_STATE.profilJadwal)
+          });
+        } catch (e) {
+          return cloneDeep(DEFAULT_STATE);
+        }
+      }
+      function saveState(skipCloudPush = false) {
+        safeSet(STORAGE_KEY, JSON.stringify(appState));
+        if (!skipCloudPush && !isApplyingRemote && appState.sync && appState.sync.gasUrl && appState.sync.autoPush) {
+          if (navigator.onLine) {
+            scheduleAutoPush();
+          } else {
+            appState.sync.pendingPush = true;
+            safeSet(STORAGE_KEY, JSON.stringify(appState));
+            renderSyncStatus('Menunggu online (perubahan lokal tersimpan)', 'pending');
+          }
+        }
+      }
+      function loadLogs() {
+        const raw = safeGet(LOG_KEY);
+        if (!raw) return [];
+        try { return JSON.parse(raw) || []; } catch (e) { return []; }
+      }
+      function saveLogs() {
+        safeSet(LOG_KEY, JSON.stringify(logs.slice(0, 120)));
+      }
+
+      // ---------- IndexedDB Audio ----------
+      function openAudioDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB tidak didukung'));
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = function (e) { resolve(e.target.result); };
+          req.onerror = function (e) { reject(e.target.error); };
+        });
+      }
+
+      async function saveAudioBlob(key, file) {
+        const db = await openAudioDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({
+            key: key,
+            blob: file,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            updatedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async function deleteAudioBlob(key) {
+        const db = await openAudioDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async function loadAllAudioBlobs() {
+        const badge = document.getElementById('idbStatusBadge');
+        try {
+          const db = await openAudioDB();
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = function () {
+            Object.values(activeObjectUrls).forEach(u => URL.revokeObjectURL(u));
+            activeObjectUrls = {};
+            customAudioMeta = {};
+            (req.result || []).forEach(item => {
+              if (item && item.blob) {
+                activeObjectUrls[item.key] = URL.createObjectURL(item.blob);
+                customAudioMeta[item.key] = { name: item.name, size: item.size, type: item.type };
+              }
+            });
+            if (badge) {
+              badge.textContent = Object.keys(customAudioMeta).length
+                ? `${Object.keys(customAudioMeta).length} File Kustom`
+                : 'Siap Offline';
+            }
+            renderAudioBank();
+          };
+          req.onerror = function () {
+            if (badge) badge.textContent = 'Fallback Sintetis';
+          };
+        } catch (e) {
+          if (badge) badge.textContent = 'Fallback Sintetis';
+        }
+      }
+
+      // ---------- Audio Engine ----------
+      function ensureAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function armAudio() {
+        ensureAudioContext();
+        audioArmed = true;
+        const btn = document.getElementById('armAudioBtn');
+        const txt = document.getElementById('armAudioText');
+        const dot = document.getElementById('standbyDot');
+        const lbl = document.getElementById('standbyLabel');
+        const banner = document.getElementById('audioNoticeBanner');
+        if (txt) txt.textContent = 'Mode Siaga Aktif';
+        if (btn) {
+          btn.style.backgroundColor = '#16A34A';
+          btn.classList.add('pulse-ring');
+        }
+        if (dot) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        }
+        if (lbl) lbl.textContent = 'Siaga Otomatis';
+        if (banner) banner.classList.add('hidden');
+        showToast('Mode Siaga Aktif — Audio siap berbunyi otomatis.', 'success');
+      }
+
+      function stopCurrentAudio() {
+        if (activeHtmlAudio) {
+          activeHtmlAudio.pause();
+          activeHtmlAudio.currentTime = 0;
+          activeHtmlAudio = null;
+        }
+        if (audioCtx) {
+          // Nada sintetis selesai cepat; tutup hanya jika darurat panjang
+        }
+        showToast('Pemutaran audio dihentikan.', 'info');
+      }
+
+      function playSynthBell(key, volume) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return false;
+        const now = ctx.currentTime;
+        const gainVal = Math.max(0.05, Math.min(1, volume)) * 0.35;
+
+        const playTone = (freq, startOffset, dur, type = 'sine', endFreq = null) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          if (endFreq) osc.frequency.linearRampToValueAtTime(endFreq, now + startOffset + dur);
+          gain.gain.setValueAtTime(0.0001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.05);
+        };
+
+        if (key === 'sirine_pagi') {
+          playTone(440, 0, 0.7, 'triangle', 660);
+          playTone(660, 0.75, 0.7, 'triangle', 440);
+          playTone(523.25, 1.55, 0.8, 'sine');
+        } else if (key === 'bel_masuk') {
+          // Westminister chime motif
+          playTone(659.25, 0, 0.45, 'sine');
+          playTone(523.25, 0.45, 0.45, 'sine');
+          playTone(587.33, 0.9, 0.45, 'sine');
+          playTone(392.00, 1.35, 0.9, 'sine');
+        } else if (key === 'chime_soft') {
+          playTone(523.25, 0, 0.4, 'sine');
+          playTone(659.25, 0.35, 0.55, 'sine');
+        } else if (key === 'bel_istirahat') {
+          playTone(392.00, 0, 0.4, 'sine');
+          playTone(523.25, 0.38, 0.4, 'sine');
+          playTone(659.25, 0.76, 0.7, 'sine');
+        } else if (key === 'bel_ishoma') {
+          playTone(440, 0, 0.5, 'sine');
+          playTone(554.37, 0.48, 0.5, 'sine');
+          playTone(659.25, 0.96, 0.85, 'sine');
+        } else if (key === 'bel_pulang') {
+          playTone(659.25, 0, 0.4, 'sine');
+          playTone(587.33, 0.4, 0.4, 'sine');
+          playTone(523.25, 0.8, 0.4, 'sine');
+          playTone(392.00, 1.2, 0.9, 'sine');
+          playTone(523.25, 2.0, 1.0, 'sine');
+        } else if (key === 'sirine_darurat') {
+          for (let i = 0; i < 4; i++) {
+            playTone(600, i * 0.65, 0.32, 'sawtooth', 980);
+            playTone(980, i * 0.65 + 0.32, 0.32, 'sawtooth', 600);
+          }
+        } else {
+          playTone(523.25, 0, 0.5, 'sine');
+        }
+        return true;
+      }
+
+      function getAudioCatalog() {
+        if (!Array.isArray(appState.audioCatalog) || !appState.audioCatalog.length) {
+          appState.audioCatalog = cloneDeep(DEFAULT_AUDIO_CATALOG);
+        }
+        return appState.audioCatalog;
+      }
+
+      function getAudioItem(key) {
+        return getAudioCatalog().find(a => a.key === key) || null;
+      }
+
+      function playBell(audioKey, label, mode) {
+        const vol = appState.audio.volume;
+        const customUrl = activeObjectUrls[audioKey];
+        const metaItem = getAudioItem(audioKey);
+        const synthKey = (metaItem && metaItem.synth) || audioKey;
+        let sourceDesc = 'Web Audio Sintetis';
+
+        if (customUrl) {
+          stopCurrentAudioSilent();
+          const el = new Audio(customUrl);
+          el.volume = Math.max(0, Math.min(1, vol));
+          activeHtmlAudio = el;
+          sourceDesc = `File Lokal (${(customAudioMeta[audioKey] && customAudioMeta[audioKey].name) || audioKey})`;
+          el.play().catch(() => {
+            if (appState.audio.fallbackWebAudio) {
+              playSynthBell(synthKey, vol);
+              sourceDesc = 'Fallback Web Audio';
+            }
+          });
+        } else if (appState.audio.fallbackWebAudio) {
+          playSynthBell(synthKey, vol);
+        } else {
+          showToast(`Audio "${audioKey}" belum diunggah dan fallback dinonaktifkan.`, 'warning');
+          return;
+        }
+
+        const now = getNowDate();
+        const timeStr = formatHMS(now);
+        logs.unshift({
+          waktu: `${formatDateShort(now)} ${timeStr}`,
+          label: label,
+          audio: sourceDesc,
+          mode: mode || 'Manual'
+        });
+        saveLogs();
+        renderLogs();
+        showToast(`Bel berbunyi: ${label}`, 'success');
+      }
+
+      function stopCurrentAudioSilent() {
+        if (activeHtmlAudio) {
+          activeHtmlAudio.pause();
+          activeHtmlAudio.currentTime = 0;
+          activeHtmlAudio = null;
+        }
+      }
+
+      // ---------- Waktu & Zona ----------
+      function getNowDate() {
+        if (simBaseTime !== null && simOffsetMs !== null) {
+          return new Date(simBaseTime + (Date.now() - simOffsetMs));
+        }
+        return new Date();
+      }
+
+      function getZonedParts(date) {
+        const tz = appState.zonaWaktu || 'Asia/Jakarta';
+        try {
+          const fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: tz,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+          const parts = fmt.formatToParts(date);
+          const map = {};
+          parts.forEach(p => { map[p.type] = p.value; });
+          const hour = map.hour === '24' ? '00' : map.hour;
+          return {
+            year: map.year,
+            month: map.month,
+            day: map.day,
+            hour: hour,
+            minute: map.minute,
+            second: map.second,
+            hhmm: `${hour}:${map.minute}`,
+            hhmmss: `${hour}:${map.minute}:${map.second}`,
+            dateKey: `${map.year}-${map.month}-${map.day}`
+          };
+        } catch (e) {
+          const pad = n => String(n).padStart(2, '0');
+          return {
+            year: String(date.getFullYear()),
+            month: pad(date.getMonth() + 1),
+            day: pad(date.getDate()),
+            hour: pad(date.getHours()),
+            minute: pad(date.getMinutes()),
+            second: pad(date.getSeconds()),
+            hhmm: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+            hhmmss: `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`,
+            dateKey: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+          };
+        }
+      }
+
+      function formatHMS(date) {
+        return getZonedParts(date).hhmmss;
+      }
+
+      function formatDateLong(date) {
+        const tz = appState.zonaWaktu || 'Asia/Jakarta';
+        try {
+          return new Intl.DateTimeFormat('id-ID', {
+            timeZone: tz,
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(date);
+        } catch (e) {
+          return date.toLocaleDateString('id-ID');
+        }
+      }
+
+      function formatDateShort(date) {
+        const p = getZonedParts(date);
+        return `${p.day}/${p.month}`;
+      }
+
+      function hhmmToSeconds(hhmm) {
+        const [h, m] = (hhmm || '00:00').split(':').map(Number);
+        return (h * 3600) + (m * 60);
+      }
+
+      function formatCountdown(sec) {
+        if (sec < 0) sec = 0;
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(h)}:${pad(m)}:${pad(s)}`;
+      }
+
+      function getAudioName(key) {
+        const found = getAudioItem(key);
+        const custom = customAudioMeta[key];
+        if (custom) return `${found ? found.name : key} (File Lokal)`;
+        return found ? found.name : key;
+      }
+
+      // ---------- Theme ----------
+      function applyTheme() {
+        const { primary, accent, mode } = appState.tema;
+        document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+        document.documentElement.style.setProperty('--primary', primary);
+        document.documentElement.style.setProperty('--accent', accent);
+        document.documentElement.style.setProperty('--primary-soft', `color-mix(in srgb, ${primary} 14%, transparent)`);
+        document.documentElement.style.setProperty('--accent-soft', `color-mix(in srgb, ${accent} 22%, transparent)`);
+        const meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', primary);
+
+        const title = document.getElementById('schoolTitle');
+        if (title) title.textContent = `SIBEL ${appState.sekolah}`;
+
+        const icon = document.getElementById('themeModeIcon');
+        if (icon) {
+          icon.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
+        }
+        const lightBtn = document.getElementById('modeLightBtn');
+        const darkBtn = document.getElementById('modeDarkBtn');
+        if (lightBtn && darkBtn) {
+          lightBtn.style.backgroundColor = mode === 'light' ? 'var(--primary)' : 'transparent';
+          lightBtn.style.color = mode === 'light' ? '#FFFFFF' : 'var(--text-muted)';
+          darkBtn.style.backgroundColor = mode === 'dark' ? 'var(--primary)' : 'transparent';
+          darkBtn.style.color = mode === 'dark' ? '#FFFFFF' : 'var(--text-muted)';
+        }
+
+        const pPicker = document.getElementById('primaryColorPicker');
+        const pHex = document.getElementById('primaryColorHex');
+        const aPicker = document.getElementById('accentColorPicker');
+        const aHex = document.getElementById('accentColorHex');
+        if (pPicker) pPicker.value = primary;
+        if (pHex) pHex.value = primary;
+        if (aPicker) aPicker.value = accent;
+        if (aHex) aHex.value = accent;
+
+        refreshIcons();
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // ---------- UI Toast & Modal ----------
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        const colors = {
+          success: 'border-emerald-500 text-emerald-700 dark:text-emerald-300',
+          warning: 'border-amber-500 text-amber-700 dark:text-amber-300',
+          error: 'border-red-500 text-red-700 dark:text-red-300',
+          info: 'border-sky-500'
+        };
+        el.className = `card px-3.5 py-2.5 text-xs font-medium shadow-lg border-l-4 pointer-events-auto transition-all ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        pendingConfirmAction = onOk;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingConfirmAction = null;
+      }
+
+      // ---------- Render Functions ----------
+      function renderConnectionStatus() {
+        const dot = document.getElementById('connectionDot');
+        const txt = document.getElementById('connectionText');
+        const cacheText = document.getElementById('cacheText');
+        const online = navigator.onLine;
+        if (online) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          txt.textContent = 'Online';
+          if (cacheText) {
+            cacheText.textContent = appState.sync && appState.sync.gasUrl
+              ? (appState.sync.pendingPush ? 'Menunggu Sinkron' : 'Sheets Terhubung')
+              : 'Penyimpanan Lokal Siap';
+          }
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          txt.textContent = 'Offline (Cache Aktif)';
+          if (cacheText) cacheText.textContent = 'Mode Offline Lokal';
+        }
+      }
+
+      function renderSyncStatus(statusMsg, stateType = 'idle') {
+        const pillText = document.getElementById('syncStatusText');
+        const pillDot = document.getElementById('syncStatusDot');
+        const info = document.getElementById('lastSyncInfo');
+        const cacheText = document.getElementById('cacheText');
+        if (statusMsg) {
+          appState.sync.lastSyncStatus = statusMsg;
+        }
+        const text = statusMsg || appState.sync.lastSyncStatus || 'Belum dikonfigurasi';
+        if (pillText) pillText.textContent = text;
+        if (pillDot) {
+          const map = {
+            synced: 'bg-emerald-500',
+            syncing: 'bg-sky-500 animate-pulse',
+            pending: 'bg-amber-500',
+            error: 'bg-red-500',
+            idle: 'bg-slate-400'
+          };
+          pillDot.className = `w-2 h-2 rounded-full ${map[stateType] || map.idle}`;
+        }
+        if (info) {
+          if (appState.sync.lastSyncAt) {
+            try {
+              const dt = new Date(appState.sync.lastSyncAt);
+              const fmt = dt.toLocaleString('id-ID', {
+                timeZone: appState.zonaWaktu || 'Asia/Jakarta',
+                hour12: false
+              });
+              info.textContent = `Sinkron terakhir: ${fmt}`;
+            } catch (e) {
+              info.textContent = `Sinkron terakhir: ${appState.sync.lastSyncAt}`;
+            }
+          } else {
+            info.textContent = 'Sinkron terakhir: —';
+          }
+        }
+        if (cacheText && navigator.onLine && appState.sync.gasUrl) {
+          if (stateType === 'syncing') cacheText.textContent = 'Menyinkronkan...';
+          else if (stateType === 'synced') cacheText.textContent = 'Sheets Tersinkron';
+          else if (stateType === 'error') cacheText.textContent = 'Sync Bermasalah';
+          else if (stateType === 'pending') cacheText.textContent = 'Menunggu Sinkron';
+        }
+      }
+
+      function buildSyncPayload() {
+        return {
+          sekolah: appState.sekolah,
+          zonaWaktu: appState.zonaWaktu,
+          tema: cloneDeep(appState.tema),
+          audio: cloneDeep(appState.audio),
+          audioCatalog: cloneDeep(getAudioCatalog()),
+          profilAktif: appState.profilAktif,
+          profilNames: cloneDeep(appState.profilNames),
+          profilJadwal: cloneDeep(appState.profilJadwal)
+        };
+      }
+
+      function applyRemoteData(data, remoteUpdatedAt) {
+        if (!data || typeof data !== 'object') return false;
+        isApplyingRemote = true;
+        try {
+          if (data.sekolah) appState.sekolah = String(data.sekolah);
+          if (data.zonaWaktu) appState.zonaWaktu = String(data.zonaWaktu);
+          if (data.tema) appState.tema = Object.assign({}, appState.tema, data.tema);
+          if (data.audio) {
+            appState.audio = Object.assign({}, appState.audio, {
+              volume: data.audio.volume !== undefined ? Number(data.audio.volume) : appState.audio.volume,
+              cooldownDetik: data.audio.cooldownDetik !== undefined ? Number(data.audio.cooldownDetik) : appState.audio.cooldownDetik,
+              fallbackWebAudio: data.audio.fallbackWebAudio !== undefined ? Boolean(data.audio.fallbackWebAudio) : appState.audio.fallbackWebAudio
+            });
+          }
+          if (Array.isArray(data.audioCatalog) && data.audioCatalog.length) {
+            appState.audioCatalog = data.audioCatalog;
+            renderAudioSelect();
+            renderAudioBank();
+          }
+          if (data.profilNames && typeof data.profilNames === 'object') {
+            appState.profilNames = Object.assign({}, data.profilNames);
+          }
+          if (data.profilJadwal && typeof data.profilJadwal === 'object' && Object.keys(data.profilJadwal).length) {
+            appState.profilJadwal = data.profilJadwal;
+          }
+          if (data.profilAktif && appState.profilJadwal[data.profilAktif]) {
+            appState.profilAktif = data.profilAktif;
+          } else {
+            const firstKey = Object.keys(appState.profilJadwal)[0];
+            if (firstKey) appState.profilAktif = firstKey;
+          }
+          if (!appState.profilJadwal[editingProfileKey]) {
+            editingProfileKey = appState.profilAktif;
+          }
+          if (remoteUpdatedAt) appState.sync.lastSyncAt = remoteUpdatedAt;
+          appState.sync.pendingPush = false;
+          safeSet(STORAGE_KEY, JSON.stringify(appState));
+
+          applyTheme();
+          syncSettingsInputs();
+          renderProfileControls();
+          renderCrudTable();
+          renderDashboardSchedule();
+          tickClock();
+          return true;
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+
+      function scheduleAutoPush() {
+        if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
+        renderSyncStatus('Menyimpan perubahan ke Sheets...', 'syncing');
+        pushDebounceTimer = setTimeout(() => {
+          pushToGAS(true);
+        }, 1200);
+      }
+
+      async function pullFromGAS(silent = false) {
+        const url = (appState.sync && appState.sync.gasUrl || '').trim();
+        if (!url) {
+          if (!silent) showToast('Masukkan URL Web App Apps Script terlebih dahulu.', 'warning');
+          return false;
+        }
+        if (!navigator.onLine) {
+          renderSyncStatus('Offline — memakai data lokal', 'pending');
+          if (!silent) showToast('Sedang offline. Tarik data gagal, memakai cache lokal.', 'warning');
+          return false;
+        }
+        if (isSyncing) return false;
+        isSyncing = true;
+        renderSyncStatus('Menarik data dari Sheets...', 'syncing');
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const apiKeyParam = appState.sync.apiKey ? `&key=${encodeURIComponent(appState.sync.apiKey)}` : '';
+          const reqUrl = `${url}${sep}action=pull${apiKeyParam}&_t=${Date.now()}`;
+          const res = await fetch(reqUrl, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json.status !== 'ok') throw new Error(json.message || 'Respons server tidak valid');
+
+          if (json.empty) {
+            // Sheet masih kosong, kirim data awal jika autoPush aktif
+            renderSyncStatus('Sheets kosong (siap dikirim)', 'idle');
+            if (!silent) showToast('Sheets terhubung namun masih kosong. Klik "Kirim ke Sheets" untuk mengisi data awal.', 'info');
+            return true;
+          }
+
+          const remoteTs = json.updatedAt || '';
+          const isNewer = !silent || !appState.sync.lastSyncAt || (remoteTs && remoteTs !== appState.sync.lastSyncAt);
+          if (isNewer && json.data) {
+            applyRemoteData(json.data, remoteTs || new Date().toISOString());
+            if (!silent) showToast('Pengaturan & jadwal berhasil disinkronkan dari Google Sheets.', 'success');
+          }
+          renderSyncStatus('Tersinkron dengan Sheets', 'synced');
+          return true;
+        } catch (err) {
+          renderSyncStatus('Gagal terhubung ke Sheets', 'error');
+          if (!silent) showToast(`Gagal tarik dari Sheets: ${err.message}`, 'error');
+          return false;
+        } finally {
+          isSyncing = false;
+        }
+      }
+
+      async function pushToGAS(silent = false) {
+        const url = (appState.sync && appState.sync.gasUrl || '').trim();
+        if (!url) {
+          if (!silent) showToast('Masukkan URL Web App Apps Script terlebih dahulu.', 'warning');
+          return false;
+        }
+        if (!navigator.onLine) {
+          appState.sync.pendingPush = true;
+          safeSet(STORAGE_KEY, JSON.stringify(appState));
+          renderSyncStatus('Offline — antre kirim saat online', 'pending');
+          if (!silent) showToast('Sedang offline. Perubahan akan dikirim saat online kembali.', 'warning');
+          return false;
+        }
+        if (isSyncing) return false;
+        isSyncing = true;
+        renderSyncStatus('Mengirim ke Google Sheets...', 'syncing');
+        try {
+          const payload = {
+            action: 'push',
+            key: appState.sync.apiKey || '',
+            data: buildSyncPayload()
+          };
+          // Gunakan text/plain agar browser tidak gagal CORS preflight (OPTIONS) di Apps Script
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json.status !== 'ok') throw new Error(json.message || 'Gagal menyimpan di Sheets');
+
+          appState.sync.lastSyncAt = json.updatedAt || new Date().toISOString();
+          appState.sync.pendingPush = false;
+          safeSet(STORAGE_KEY, JSON.stringify(appState));
+          renderSyncStatus('Tersinkron dengan Sheets', 'synced');
+          if (!silent) showToast('Perubahan berhasil dikirim ke Google Sheets.', 'success');
+          return true;
+        } catch (err) {
+          appState.sync.pendingPush = true;
+          safeSet(STORAGE_KEY, JSON.stringify(appState));
+          renderSyncStatus('Gagal kirim (tersimpan lokal)', 'error');
+          if (!silent) showToast(`Gagal kirim ke Sheets: ${err.message}`, 'error');
+          return false;
+        } finally {
+          isSyncing = false;
+        }
+      }
+
+      async function handleOnlineReconnect() {
+        renderConnectionStatus();
+        if (!appState.sync || !appState.sync.gasUrl) return;
+        if (appState.sync.pendingPush) {
+          await pushToGAS(true);
+        } else if (appState.sync.autoSync) {
+          await pullFromGAS(true);
+        }
+      }
+
+      function getSortedSchedules(profileKey) {
+        const list = appState.profilJadwal[profileKey] || [];
+        return list.slice().sort((a, b) => a.waktu.localeCompare(b.waktu));
+      }
+
+      function renderProfileControls() {
+        const keys = Object.keys(appState.profilJadwal);
+        // Dashboard select
+        const sel = document.getElementById('dashboardProfileSelect');
+        if (sel) {
+          sel.innerHTML = keys.map(k => {
+            const label = appState.profilNames[k] || k;
+            return `<option value="${k}" ${k === appState.profilAktif ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+          }).join('');
+        }
+        // Jadwal tabs
+        const tabs = document.getElementById('profileTabs');
+        if (tabs) {
+          tabs.innerHTML = keys.map(k => {
+            const label = appState.profilNames[k] || k;
+            const isEditing = k === editingProfileKey;
+            const isAktif = k === appState.profilAktif;
+            return `<button type="button" data-profile="${k}" class="profile-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5" style="border-color: ${isEditing ? 'var(--primary)' : 'var(--border)'}; background-color: ${isEditing ? 'var(--primary)' : 'var(--surface-alt)'}; color: ${isEditing ? '#FFFFFF' : 'var(--text)'};">
+              ${escapeHtml(label)}
+              ${isAktif ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400" title="Profil Aktif"></span>' : ''}
+            </button>`;
+          }).join('');
+          tabs.querySelectorAll('.profile-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              editingProfileKey = btn.getAttribute('data-profile');
+              resetScheduleForm();
+              renderProfileControls();
+              renderCrudTable();
+            });
+          });
+        }
+        const crudTitle = document.getElementById('crudTableTitle');
+        if (crudTitle) {
+          const isAktif = editingProfileKey === appState.profilAktif;
+          crudTitle.textContent = `Jadwal: ${appState.profilNames[editingProfileKey] || editingProfileKey}${isAktif ? ' (Aktif)' : ''}`;
+        }
+        const setBtn = document.getElementById('setActiveProfileBtn');
+        if (setBtn) {
+          setBtn.disabled = editingProfileKey === appState.profilAktif;
+          setBtn.style.opacity = setBtn.disabled ? '0.5' : '1';
+          setBtn.textContent = setBtn.disabled ? 'Profil Sedang Aktif' : 'Jadikan Profil Aktif';
+        }
+      }
+
+      function renderAudioSelect() {
+        const sel = document.getElementById('schedAudio');
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = getAudioCatalog().map(a =>
+          `<option value="${escapeHtml(a.key)}">${escapeHtml(a.name)}</option>`
+        ).join('');
+        if (prev && getAudioItem(prev)) sel.value = prev;
+      }
+
+      function renderDashboardSchedule() {
+        const tbody = document.getElementById('dashboardScheduleBody');
+        if (!tbody) return;
+        const list = getSortedSchedules(appState.profilAktif);
+        const nowParts = getZonedParts(getNowDate());
+        const nowSec = (Number(nowParts.hour) * 3600) + (Number(nowParts.minute) * 60) + Number(nowParts.second);
+
+        let activeCount = 0;
+        let passedCount = 0;
+        let nextItem = null;
+
+        list.forEach(item => {
+          if (item.aktif) {
+            activeCount++;
+            const itemSec = hhmmToSeconds(item.waktu);
+            if (itemSec <= nowSec) {
+              passedCount++;
+            } else if (!nextItem) {
+              nextItem = item;
+            }
+          }
+        });
+
+        document.getElementById('kpiProfileName').textContent = appState.profilNames[appState.profilAktif] || appState.profilAktif;
+        document.getElementById('kpiActiveCount').textContent = `${activeCount} / ${list.length}`;
+        document.getElementById('kpiPassedCount').textContent = String(passedCount);
+        document.getElementById('kpiCooldown').textContent = `${appState.audio.cooldownDetik} dtk`;
+
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs" style="color: var(--text-muted);">Belum ada jadwal pada profil ini. Tambahkan melalui tab Jadwal Bel.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(item => {
+          const itemSec = hhmmToSeconds(item.waktu);
+          const isNext = nextItem && nextItem.id === item.id;
+          let statusBadge = '';
+          if (!item.aktif) {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Nonaktif</span>`;
+          } else if (isNext) {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--accent-soft); color: #0F172A;">Berikutnya</span>`;
+          } else if (itemSec <= nowSec) {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Selesai</span>`;
+          } else {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--primary-soft); color: var(--primary);">Terjadwal</span>`;
+          }
+
+          return `<tr style="${isNext ? 'background-color: var(--primary-soft);' : ''}">
+            <td class="py-2.5 px-4 font-bold tabular-nums">${escapeHtml(item.waktu)}</td>
+            <td class="py-2.5 px-4 font-medium">${escapeHtml(item.label)}</td>
+            <td class="py-2.5 px-4 text-xs" style="color: var(--text-muted);">${escapeHtml(getAudioName(item.audioKey))}</td>
+            <td class="py-2.5 px-4">${statusBadge}</td>
+            <td class="py-2.5 px-4 text-right">
+              <button type="button" class="dash-play-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border); background-color: var(--surface);" data-audio="${escapeHtml(item.audioKey)}" data-label="${escapeHtml(item.label)}" title="Uji Suara">
+                <i data-lucide="play" class="w-3.5 h-3.5" style="color: var(--primary);"></i>
+              </button>
+            </td>
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('.dash-play-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playBell(btn.getAttribute('data-audio'), `${btn.getAttribute('data-label')} (Uji)`, 'Uji Coba');
+          });
+        });
+        refreshIcons();
+      }
+
+      function renderCrudTable() {
+        const tbody = document.getElementById('crudScheduleBody');
+        if (!tbody) return;
+        const list = getSortedSchedules(editingProfileKey);
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs" style="color: var(--text-muted);">Profil ini belum memiliki jadwal bel.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map(item => `
+          <tr>
+            <td class="py-2.5 px-4">
+              <input type="checkbox" class="toggle-active-chk w-4 h-4 cursor-pointer" data-id="${escapeHtml(item.id)}" ${item.aktif ? 'checked' : ''} />
+            </td>
+            <td class="py-2.5 px-4 font-bold tabular-nums">${escapeHtml(item.waktu)}</td>
+            <td class="py-2.5 px-4 font-medium">${escapeHtml(item.label)}</td>
+            <td class="py-2.5 px-4 text-xs" style="color: var(--text-muted);">${escapeHtml(getAudioName(item.audioKey))}</td>
+            <td class="py-2.5 px-4 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" class="crud-test-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border);" data-audio="${escapeHtml(item.audioKey)}" data-label="${escapeHtml(item.label)}" title="Uji Suara">
+                  <i data-lucide="play" class="w-3.5 h-3.5" style="color: var(--primary);"></i>
+                </button>
+                <button type="button" class="crud-edit-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border);" data-id="${escapeHtml(item.id)}" title="Edit">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" class="crud-del-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border); color: var(--danger);" data-id="${escapeHtml(item.id)}" title="Hapus">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.toggle-active-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const id = chk.getAttribute('data-id');
+            const arr = appState.profilJadwal[editingProfileKey] || [];
+            const item = arr.find(x => x.id === id);
+            if (item) {
+              item.aktif = chk.checked;
+              saveState();
+              renderDashboardSchedule();
+            }
+          });
+        });
+
+        tbody.querySelectorAll('.crud-test-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playBell(btn.getAttribute('data-audio'), `${btn.getAttribute('data-label')} (Uji)`, 'Uji Coba');
+          });
+        });
+
+        tbody.querySelectorAll('.crud-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const item = (appState.profilJadwal[editingProfileKey] || []).find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('editScheduleId').value = item.id;
+            document.getElementById('schedTime').value = item.waktu;
+            document.getElementById('schedLabel').value = item.label;
+            document.getElementById('schedAudio').value = item.audioKey;
+            document.getElementById('scheduleFormTitle').textContent = 'Edit Jadwal Bel';
+            document.getElementById('scheduleSubmitText').textContent = 'Update';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('schedLabel').focus();
+          });
+        });
+
+        tbody.querySelectorAll('.crud-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            appState.profilJadwal[editingProfileKey] = (appState.profilJadwal[editingProfileKey] || []).filter(x => x.id !== id);
+            saveState();
+            renderCrudTable();
+            renderDashboardSchedule();
+            showToast('Jadwal berhasil dihapus.', 'info');
+          });
+        });
+
+        refreshIcons();
+      }
+
+      function resetCustomAudioForm() {
+        document.getElementById('editAudioKey').value = '';
+        document.getElementById('newAudioName').value = '';
+        document.getElementById('newAudioDesc').value = '';
+        document.getElementById('newAudioSynth').value = 'bel_masuk';
+        const fInput = document.getElementById('newAudioFileInput');
+        if (fInput) fInput.value = '';
+        const fLabel = document.getElementById('newAudioFileLabel');
+        if (fLabel) fLabel.textContent = 'Pilih File MP3/WAV/OGG (Opsional)';
+        document.getElementById('customAudioFormTitle').innerHTML = '<i data-lucide="plus-circle" class="w-3.5 h-3.5" style="color: var(--primary);"></i> Tambah Audio Baru';
+        document.getElementById('customAudioSubmitText').textContent = 'Tambah ke Bank Suara';
+        document.getElementById('cancelAudioEditBtn').classList.add('hidden');
+        refreshIcons();
+      }
+
+      function renderAudioBank() {
+        const container = document.getElementById('audioBankList');
+        if (!container) return;
+        const catalog = getAudioCatalog();
+        container.innerHTML = catalog.map(a => {
+          const meta = customAudioMeta[a.key];
+          const sizeKb = meta ? Math.max(1, Math.round(meta.size / 1024)) : 0;
+          return `
+            <div class="card-alt p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold">${escapeHtml(a.name)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono border" style="border-color: var(--border); color: var(--text-muted);">${escapeHtml(a.key)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${meta ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
+                    ${meta ? `File Offline (${sizeKb} KB)` : 'Sintetis Cadangan'}
+                  </span>
+                </div>
+                <p class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">${meta ? `File: ${escapeHtml(meta.name)}` : escapeHtml(a.desc || 'Nada cadangan: ' + (a.synth || 'bel_masuk'))}</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" class="audio-preview-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold btn-primary inline-flex items-center gap-1" data-key="${escapeHtml(a.key)}" data-name="${escapeHtml(a.name)}">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i> Preview
+                </button>
+                <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer hover:opacity-80 inline-flex items-center gap-1" style="border-color: var(--border); background-color: var(--surface);">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> ${meta ? 'Ganti File' : 'Unggah'}
+                  <input type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/*" class="audio-upload-input hidden" data-key="${escapeHtml(a.key)}" />
+                </label>
+                <button type="button" class="audio-edit-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border);" data-key="${escapeHtml(a.key)}" title="Edit nama / nada cadangan">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                ${meta ? `<button type="button" class="audio-clear-file-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border); color: var(--warning);" data-key="${escapeHtml(a.key)}" title="Hapus file MP3 (kembali ke sintetis)">
+                  <i data-lucide="file-x" class="w-3.5 h-3.5"></i>
+                </button>` : ''}
+                <button type="button" class="audio-remove-item-btn p-1.5 rounded-lg border hover:opacity-80" style="border-color: var(--border); color: var(--danger);" data-key="${escapeHtml(a.key)}" data-name="${escapeHtml(a.name)}" title="Hapus audio dari bank suara">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.audio-preview-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playBell(btn.getAttribute('data-key'), `Preview: ${btn.getAttribute('data-name')}`, 'Preview');
+          });
+        });
+
+        container.querySelectorAll('.audio-upload-input').forEach(input => {
+          input.addEventListener('change', async () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const key = input.getAttribute('data-key');
+            try {
+              await saveAudioBlob(key, file);
+              await loadAllAudioBlobs();
+              renderDashboardSchedule();
+              renderCrudTable();
+              showToast(`File "${file.name}" disimpan ke IndexedDB (Offline).`, 'success');
+            } catch (e) {
+              showToast('Gagal menyimpan audio ke IndexedDB.', 'error');
+            }
+            input.value = '';
+          });
+        });
+
+        container.querySelectorAll('.audio-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-key');
+            const item = getAudioItem(key);
+            if (!item) return;
+            document.getElementById('editAudioKey').value = item.key;
+            document.getElementById('newAudioName').value = item.name;
+            document.getElementById('newAudioDesc').value = item.desc || '';
+            document.getElementById('newAudioSynth').value = item.synth || 'bel_masuk';
+            document.getElementById('customAudioFormTitle').innerHTML = `<i data-lucide="pencil" class="w-3.5 h-3.5" style="color: var(--primary);"></i> Edit Audio: ${escapeHtml(item.key)}`;
+            document.getElementById('customAudioSubmitText').textContent = 'Simpan Perubahan';
+            document.getElementById('cancelAudioEditBtn').classList.remove('hidden');
+            document.getElementById('newAudioName').focus();
+            refreshIcons();
+          });
+        });
+
+        container.querySelectorAll('.audio-clear-file-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const key = btn.getAttribute('data-key');
+            try {
+              await deleteAudioBlob(key);
+              await loadAllAudioBlobs();
+              renderDashboardSchedule();
+              renderCrudTable();
+              showToast('File audio dihapus, kembali ke nada sintetis cadangan.', 'info');
+            } catch (e) {
+              showToast('Gagal menghapus file audio.', 'error');
+            }
+          });
+        });
+
+        container.querySelectorAll('.audio-remove-item-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-key');
+            const name = btn.getAttribute('data-name');
+            if (getAudioCatalog().length <= 1) {
+              showToast('Minimal harus ada 1 item di Bank Suara.', 'warning');
+              return;
+            }
+            openConfirm('Hapus Audio', `Hapus "${name}" dari Bank Suara dan IndexedDB? Jadwal yang memakainya akan memakai nada cadangan default.`, async () => {
+              appState.audioCatalog = getAudioCatalog().filter(x => x.key !== key);
+              try { await deleteAudioBlob(key); } catch (e) {}
+              saveState();
+              await loadAllAudioBlobs();
+              renderAudioSelect();
+              renderDashboardSchedule();
+              renderCrudTable();
+              showToast(`Audio "${name}" dihapus.`, 'info');
+            });
+          });
+        });
+
+        refreshIcons();
+      }
+
+      function renderThemePresets() {
+        const grid = document.getElementById('themePresetGrid');
+        if (!grid) return;
+        grid.innerHTML = THEME_PRESETS.map(p => `
+          <button type="button" class="preset-theme-btn card-alt p-2.5 text-left hover:opacity-90 transition flex items-center gap-2" data-primary="${p.primary}" data-accent="${p.accent}">
+            <span class="flex shrink-0">
+              <span class="w-4 h-4 rounded-full border border-white/50" style="background-color: ${p.primary};"></span>
+              <span class="w-4 h-4 rounded-full -ml-1.5 border border-white/50" style="background-color: ${p.accent};"></span>
+            </span>
+            <span class="text-xs font-semibold truncate">${escapeHtml(p.name)}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('.preset-theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.tema.primary = btn.getAttribute('data-primary');
+            appState.tema.accent = btn.getAttribute('data-accent');
+            saveState();
+            applyTheme();
+            showToast('Preset tema diterapkan.', 'success');
+          });
+        });
+      }
+
+      function renderLogs() {
+        const tbody = document.getElementById('logTableBody');
+        if (!tbody) return;
+        if (!logs.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs" style="color: var(--text-muted);">Belum ada riwayat pemutaran bel.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = logs.map(l => `
+          <tr>
+            <td class="py-2 px-4 tabular-nums whitespace-nowrap font-medium">${escapeHtml(l.waktu)}</td>
+            <td class="py-2 px-4">${escapeHtml(l.label)}</td>
+            <td class="py-2 px-4 text-xs" style="color: var(--text-muted);">${escapeHtml(l.audio)}</td>
+            <td class="py-2 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--primary-soft); color: var(--primary);">${escapeHtml(l.mode)}</span>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function resetScheduleForm() {
+        document.getElementById('editScheduleId').value = '';
+        document.getElementById('schedTime').value = '';
+        document.getElementById('schedLabel').value = '';
+        document.getElementById('schedAudio').value = 'bel_masuk';
+        document.getElementById('scheduleFormTitle').textContent = 'Tambah Jadwal Bel Baru';
+        document.getElementById('scheduleSubmitText').textContent = 'Simpan';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ---------- Clock & Scheduler Engine ----------
+      function tickClock() {
+        const now = getNowDate();
+        const parts = getZonedParts(now);
+
+        document.getElementById('liveClock').textContent = parts.hhmmss;
+        document.getElementById('liveDate').textContent = formatDateLong(now);
+
+        const tzShort = appState.zonaWaktu === 'Asia/Makassar' ? 'WITA' : appState.zonaWaktu === 'Asia/Jayapura' ? 'WIT' : 'WIB';
+        document.getElementById('clockSourceLabel').textContent =
+          simBaseTime !== null ? `Mode Simulasi (${tzShort})` : `Waktu Lokal Perangkat (${tzShort})`;
+
+        const list = getSortedSchedules(appState.profilAktif);
+        const nowSec = (Number(parts.hour) * 3600) + (Number(parts.minute) * 60) + Number(parts.second);
+
+        let nextItem = null;
+        for (const item of list) {
+          if (!item.aktif) continue;
+          const itemSec = hhmmToSeconds(item.waktu);
+          if (itemSec > nowSec) {
+            nextItem = item;
+            break;
+          }
+        }
+
+        const nextLabelEl = document.getElementById('nextBellLabel');
+        const nextTimeEl = document.getElementById('nextBellTime');
+        const nextAudioEl = document.getElementById('nextBellAudio');
+        const nextCdEl = document.getElementById('nextBellCountdown');
+
+        if (nextItem) {
+          nextLabelEl.textContent = nextItem.label;
+          nextTimeEl.textContent = nextItem.waktu;
+          nextAudioEl.textContent = `Audio: ${getAudioName(nextItem.audioKey)}`;
+          nextCdEl.textContent = formatCountdown(hhmmToSeconds(nextItem.waktu) - nowSec);
+        } else {
+          nextLabelEl.textContent = 'Seluruh jadwal hari ini selesai';
+          nextTimeEl.textContent = '--:--';
+          nextAudioEl.textContent = 'Audio: Menunggu hari berikutnya';
+          nextCdEl.textContent = '00:00:00';
+        }
+
+        // Cek pemicu otomatis
+        const cooldownMs = Math.max(15, Number(appState.audio.cooldownDetik) || 65) * 1000;
+        const realNowMs = Date.now();
+        list.forEach(item => {
+          if (!item.aktif) return;
+          if (item.waktu === parts.hhmm && Number(parts.second) <= 3) {
+            const triggerKey = `${parts.dateKey}-${parts.hhmm}-${item.id}`;
+            if (!lastTriggeredKeys[triggerKey] || (realNowMs - lastTriggeredKeys[triggerKey]) > cooldownMs) {
+              lastTriggeredKeys[triggerKey] = realNowMs;
+              const modeText = simBaseTime !== null ? 'Otomatis (Simulasi)' : 'Otomatis';
+              playBell(item.audioKey, item.label, modeText);
+              renderDashboardSchedule();
+            }
+          }
+        });
+
+        // Refresh status tabel saat ganti menit
+        if (parts.second === '00') {
+          renderDashboardSchedule();
+        }
+
+        // Polling sinkronisasi otomatis saat mode online
+        if (navigator.onLine && appState.sync && appState.sync.gasUrl && appState.sync.autoSync) {
+          syncTickCounter++;
+          const intervalSec = Math.max(30, Number(appState.sync.intervalDetik) || 60);
+          if (syncTickCounter >= intervalSec) {
+            syncTickCounter = 0;
+            if (appState.sync.pendingPush) {
+              pushToGAS(true);
+            } else {
+              pullFromGAS(true);
+            }
+          }
+        }
+      }
+
+      // ---------- Ekspor / Impor & PWA Files ----------
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        downloadFile(JSON.stringify(appState, null, 2), 'sibel-smk-istek-tegal-config.json', 'application/json');
+        showToast('Konfigurasi & jadwal diekspor ke JSON.', 'success');
+      }
+
+      function exportCSV() {
+        const rows = [['profil', 'id', 'waktu', 'label', 'audioKey', 'aktif']];
+        Object.keys(appState.profilJadwal).forEach(prof => {
+          (appState.profilJadwal[prof] || []).forEach(it => {
+            rows.push([
+              prof,
+              it.id,
+              it.waktu,
+              `"${String(it.label).replace(/"/g, '""')}"`,
+              it.audioKey,
+              it.aktif ? 'true' : 'false'
+            ]);
+          });
+        });
+        downloadFile(rows.map(r => r.join(',')).join('\n'), 'sibel-jadwal.csv', 'text/csv;charset=utf-8;');
+        showToast('Seluruh jadwal diekspor ke CSV.', 'success');
+      }
+
+      function handleImportFile(file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const text = String(e.target.result || '');
+          if (file.name.toLowerCase().endsWith('.json')) {
+            try {
+              const parsed = JSON.parse(text);
+              if (parsed.profilJadwal) {
+                appState.profilJadwal = parsed.profilJadwal;
+                if (parsed.profilNames) appState.profilNames = parsed.profilNames;
+                if (parsed.profilAktif && appState.profilJadwal[parsed.profilAktif]) {
+                  appState.profilAktif = parsed.profilAktif;
+                  editingProfileKey = parsed.profilAktif;
+                }
+                if (parsed.tema) appState.tema = Object.assign(appState.tema, parsed.tema);
+                if (parsed.audio) appState.audio = Object.assign(appState.audio, parsed.audio);
+                if (parsed.sekolah) appState.sekolah = parsed.sekolah;
+                saveState();
+                applyTheme();
+                syncSettingsInputs();
+                renderProfileControls();
+                renderCrudTable();
+                renderDashboardSchedule();
+                showToast('Data JSON berhasil diimpor.', 'success');
+              } else {
+                showToast('Format JSON tidak memiliki properti profilJadwal.', 'error');
+              }
+            } catch (err) {
+              showToast('File JSON tidak valid.', 'error');
+            }
+          } else if (file.name.toLowerCase().endsWith('.csv')) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) {
+              showToast('File CSV kosong atau tidak memiliki baris data.', 'error');
+              return;
+            }
+            let importedCount = 0;
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCsvLine(lines[i]);
+              if (cols.length >= 5) {
+                const prof = (cols[0] || 'senin-kamis').trim();
+                if (!appState.profilJadwal[prof]) {
+                  appState.profilJadwal[prof] = [];
+                  appState.profilNames[prof] = prof;
+                }
+                const waktu = (cols[2] || '').trim();
+                if (!/^\d{2}:\d{2}$/.test(waktu)) continue;
+                appState.profilJadwal[prof].push({
+                  id: (cols[1] || `imp-${Date.now()}-${i}`).trim(),
+                  waktu: waktu,
+                  label: (cols[3] || 'Bel Sekolah').trim(),
+                  audioKey: (cols[4] || 'bel_masuk').trim(),
+                  aktif: (cols[5] || 'true').trim().toLowerCase() !== 'false'
+                });
+                importedCount++;
+              }
+            }
+            saveState();
+            renderProfileControls();
+            renderCrudTable();
+            renderDashboardSchedule();
+            showToast(`${importedCount} baris jadwal CSV berhasil diimpor.`, 'success');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function parseCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            result.push(current);
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current);
+        return result;
+      }
+
+      function downloadManifestFile() {
+        const manifest = {
+          name: `SIBEL — ${appState.sekolah}`,
+          short_name: 'SIBEL',
+          description: `Sistem Manajemen Bel Otomatis ${appState.sekolah}`,
+          start_url: './index.html',
+          display: 'standalone',
+          background_color: appState.tema.mode === 'dark' ? '#0B1120' : '#F1F5F9',
+          theme_color: appState.tema.primary,
+          lang: 'id'
+        };
+        downloadFile(JSON.stringify(manifest, null, 2), 'manifest.json', 'application/manifest+json');
+        showToast('manifest.json diunduh untuk hosting PWA sekolah.', 'success');
+      }
+
+      function downloadSwFile() {
+        const swCode = `const CACHE_NAME = 'sibel-istek-v2';
+const ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = e.request.url || '';
+  // Bypass cache untuk API Google Apps Script agar selalu sinkron saat online
+  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
+    e.respondWith(fetch(e.request));
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request).then((cached) => cached || fetch(e.request))
+  );
+});
+`;
+        downloadFile(swCode, 'sw.js', 'application/javascript');
+        showToast('sw.js (v2 dengan bypass sync Apps Script) diunduh.', 'success');
+      }
+
+      function downloadGasFile() {
+        const gasCode = `// SIBEL SMK ISTEK Tegal — Backend Sinkronisasi Google Spreadsheet
+// Tempelkan ke Google Sheets > Extensions > Apps Script > Deploy sebagai Web App
+const API_KEY = ''; // Kosongkan jika tanpa PIN, atau isi mis. 'ISTEK2026'
+
+const SHEET_PENGATURAN = 'Pengaturan';
+const SHEET_PROFIL = 'Profil';
+const SHEET_JADWAL = 'Jadwal';
+
+function setupSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let shSet = ss.getSheetByName(SHEET_PENGATURAN);
+  if (!shSet) {
+    shSet = ss.insertSheet(SHEET_PENGATURAN);
+    shSet.appendRow(['key', 'value']);
+    shSet.appendRow(['updatedAt', new Date().toISOString()]);
+  }
+  let shProf = ss.getSheetByName(SHEET_PROFIL);
+  if (!shProf) {
+    shProf = ss.insertSheet(SHEET_PROFIL);
+    shProf.appendRow(['key', 'nama']);
+  }
+  let shJad = ss.getSheetByName(SHEET_JADWAL);
+  if (!shJad) {
+    shJad = ss.insertSheet(SHEET_JADWAL);
+    shJad.appendRow(['profil', 'id', 'waktu', 'label', 'audioKey', 'aktif']);
+  }
+  return { ss, shSet, shProf, shJad };
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('SIBEL Sync')
+    .addItem('Siapkan Sheet Awal', 'setupSheets')
+    .addItem('Tandai Ada Pembaruan (Update Timestamp)', 'touchUpdatedAt')
+    .addToUi();
+}
+
+function onEdit(e) {
+  const name = e && e.range && e.range.getSheet().getName();
+  if (name === SHEET_PENGATURAN || name === SHEET_PROFIL || name === SHEET_JADWAL) {
+    const cell = e.range.getA1Notation();
+    if (!(name === SHEET_PENGATURAN && (cell === 'B2' || e.range.getValue() === 'updatedAt'))) {
+      touchUpdatedAt();
+    }
+  }
+}
+
+function touchUpdatedAt() {
+  const { shSet } = setupSheets();
+  const rows = shSet.getDataRange().getValues();
+  const now = new Date().toISOString();
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][0] === 'updatedAt') {
+      shSet.getRange(i + 1, 2).setValue(now);
+      return now;
+    }
+  }
+  shSet.appendRow(['updatedAt', now]);
+  return now;
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function isAuthorized(key) {
+  return !API_KEY || String(key || '') === String(API_KEY);
+}
+
+function readStateFromSheets() {
+  const { shSet, shProf, shJad } = setupSheets();
+  const setRows = shSet.getDataRange().getValues();
+  const settings = {};
+  for (let i = 1; i < setRows.length; i++) {
+    if (setRows[i][0]) settings[String(setRows[i][0]).trim()] = setRows[i][1];
+  }
+
+  const profRows = shProf.getDataRange().getValues();
+  const profilNames = {};
+  for (let i = 1; i < profRows.length; i++) {
+    if (profRows[i][0]) {
+      profilNames[String(profRows[i][0]).trim()] = String(profRows[i][1] || profRows[i][0]);
+    }
+  }
+
+  const jadRows = shJad.getDataRange().getValues();
+  const profilJadwal = {};
+  Object.keys(profilNames).forEach(k => { profilJadwal[k] = []; });
+  for (let i = 1; i < jadRows.length; i++) {
+    const r = jadRows[i];
+    if (!r[0] || !r[2]) continue;
+    const prof = String(r[0]).trim();
+    if (!profilJadwal[prof]) profilJadwal[prof] = [];
+    let waktu = r[2];
+    if (Object.prototype.toString.call(waktu) === '[object Date]') {
+      waktu = Utilities.formatDate(waktu, Session.getScriptTimeZone(), 'HH:mm');
+    } else {
+      waktu = String(waktu).trim().slice(0, 5);
+    }
+    profilJadwal[prof].push({
+      id: String(r[1] || ('row-' + i)).trim(),
+      waktu: waktu,
+      label: String(r[3] || '').trim(),
+      audioKey: String(r[4] || 'bel_masuk').trim(),
+      aktif: String(r[5]).toLowerCase() !== 'false'
+    });
+  }
+
+  const isEmpty = Object.keys(profilJadwal).length === 0 || Object.keys(settings).length <= 1;
+  return {
+    empty: isEmpty,
+    updatedAt: settings.updatedAt ? String(settings.updatedAt) : new Date().toISOString(),
+    data: {
+      sekolah: settings.sekolah || 'SMK ISTEK Tegal',
+      zonaWaktu: settings.zonaWaktu || 'Asia/Jakarta',
+      tema: {
+        primary: settings.tema_primary || '#0F4C81',
+        accent: settings.tema_accent || '#EAB308',
+        mode: settings.tema_mode || 'light'
+      },
+      audio: {
+        volume: settings.audio_volume !== undefined && settings.audio_volume !== '' ? Number(settings.audio_volume) : 0.85,
+        cooldownDetik: settings.audio_cooldownDetik !== undefined && settings.audio_cooldownDetik !== '' ? Number(settings.audio_cooldownDetik) : 65,
+        fallbackWebAudio: String(settings.audio_fallbackWebAudio).toLowerCase() !== 'false'
+      },
+      audioCatalog: settings.audioCatalog_json ? JSON.parse(settings.audioCatalog_json) : undefined,
+      profilAktif: settings.profilAktif || 'senin-kamis',
+      profilNames: profilNames,
+      profilJadwal: profilJadwal
+    }
+  };
+}
+
+function doGet(e) {
+  const key = e && e.parameter && e.parameter.key;
+  if (!isAuthorized(key)) {
+    return jsonOut({ status: 'error', message: 'Token / PIN tidak sesuai' });
+  }
+  const res = readStateFromSheets();
+  return jsonOut({
+    status: 'ok',
+    empty: res.empty,
+    updatedAt: res.updatedAt,
+    data: res.data
+  });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!isAuthorized(body.key)) {
+      return jsonOut({ status: 'error', message: 'Token / PIN tidak sesuai' });
+    }
+    const data = body.data;
+    if (!data) return jsonOut({ status: 'error', message: 'Payload data kosong' });
+
+    const { shSet, shProf, shJad } = setupSheets();
+    const now = new Date().toISOString();
+
+    // Tulis Pengaturan
+    shSet.clearContents();
+    shSet.appendRow(['key', 'value']);
+    const kv = [
+      ['updatedAt', now],
+      ['sekolah', data.sekolah || 'SMK ISTEK Tegal'],
+      ['zonaWaktu', data.zonaWaktu || 'Asia/Jakarta'],
+      ['tema_primary', (data.tema && data.tema.primary) || '#0F4C81'],
+      ['tema_accent', (data.tema && data.tema.accent) || '#EAB308'],
+      ['tema_mode', (data.tema && data.tema.mode) || 'light'],
+      ['audio_volume', (data.audio && data.audio.volume !== undefined) ? data.audio.volume : 0.85],
+      ['audio_cooldownDetik', (data.audio && data.audio.cooldownDetik !== undefined) ? data.audio.cooldownDetik : 65],
+      ['audio_fallbackWebAudio', (data.audio && data.audio.fallbackWebAudio !== undefined) ? data.audio.fallbackWebAudio : true],
+      ['audioCatalog_json', data.audioCatalog ? JSON.stringify(data.audioCatalog) : ''],
+      ['profilAktif', data.profilAktif || 'senin-kamis']
+    ];
+    shSet.getRange(2, 1, kv.length, 2).setValues(kv);
+
+    // Tulis Profil
+    shProf.clearContents();
+    shProf.appendRow(['key', 'nama']);
+    const pNames = data.profilNames || {};
+    const pRows = Object.keys(pNames).map(k => [k, pNames[k]]);
+    if (pRows.length) shProf.getRange(2, 1, pRows.length, 2).setValues(pRows);
+
+    // Tulis Jadwal
+    shJad.clearContents();
+    shJad.appendRow(['profil', 'id', 'waktu', 'label', 'audioKey', 'aktif']);
+    const pJad = data.profilJadwal || {};
+    const jRows = [];
+    Object.keys(pJad).forEach(prof => {
+      (pJad[prof] || []).forEach(it => {
+        jRows.push([prof, it.id, "'" + it.waktu, it.label, it.audioKey, it.aktif !== false]);
+      });
+    });
+    if (jRows.length) shJad.getRange(2, 1, jRows.length, 6).setValues(jRows);
+
+    return jsonOut({ status: 'ok', updatedAt: now, message: 'Sinkronisasi tersimpan di Google Sheets' });
+  } catch (err) {
+    return jsonOut({ status: 'error', message: err.message });
+  } finally {
+    lock.releaseLock();
+  }
+}
+`;
+        downloadFile(gasCode, 'Code.gs', 'application/javascript');
+        showToast('File Code.gs berhasil diunduh untuk dipasang di Google Apps Script.', 'success');
+      }
+
+      function syncSettingsInputs() {
+        const volPct = Math.round((appState.audio.volume || 0.85) * 100);
+        document.getElementById('quickVolumeSlider').value = volPct;
+        document.getElementById('quickVolumeLabel').textContent = `${volPct}%`;
+        document.getElementById('audioVolumeRange').value = volPct;
+        document.getElementById('audioVolumeLabel').textContent = `${volPct}%`;
+        document.getElementById('cooldownInput').value = appState.audio.cooldownDetik;
+        document.getElementById('fallbackWebAudioToggle').checked = !!appState.audio.fallbackWebAudio;
+        document.getElementById('schoolNameInput').value = appState.sekolah;
+        document.getElementById('timezoneSelect').value = appState.zonaWaktu;
+        const sync = appState.sync || {};
+        const urlEl = document.getElementById('gasUrlInput');
+        if (urlEl) urlEl.value = sync.gasUrl || '';
+        const keyEl = document.getElementById('gasApiKeyInput');
+        if (keyEl) keyEl.value = sync.apiKey || '';
+        const intEl = document.getElementById('syncIntervalSelect');
+        if (intEl) intEl.value = String(sync.intervalDetik || 60);
+        const autoSyncEl = document.getElementById('autoSyncToggle');
+        if (autoSyncEl) autoSyncEl.checked = sync.autoSync !== false;
+        const autoPushEl = document.getElementById('autoPushToggle');
+        if (autoPushEl) autoPushEl.checked = sync.autoPush !== false;
+        if (sync.gasUrl) {
+          renderSyncStatus(sync.pendingPush ? 'Menunggu sinkron ke Sheets' : (sync.lastSyncStatus || 'Siap sinkron'), sync.pendingPush ? 'pending' : (sync.lastSyncAt ? 'synced' : 'idle'));
+        } else {
+          renderSyncStatus('Belum dikonfigurasi', 'idle');
+        }
+      }
+
+      // ---------- Switch Tabs ----------
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+        });
+        refreshIcons();
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        document.getElementById('goToJadwalBtn').addEventListener('click', () => switchTab('jadwal'));
+
+        // Arm Audio
+        document.getElementById('armAudioBtn').addEventListener('click', armAudio);
+        document.getElementById('dismissNoticeArmBtn').addEventListener('click', armAudio);
+
+        // Theme quick toggle
+        document.getElementById('toggleThemeModeBtn').addEventListener('click', () => {
+          appState.tema.mode = appState.tema.mode === 'dark' ? 'light' : 'dark';
+          saveState();
+          applyTheme();
+        });
+        document.getElementById('modeLightBtn').addEventListener('click', () => {
+          appState.tema.mode = 'light';
+          saveState();
+          applyTheme();
+        });
+        document.getElementById('modeDarkBtn').addEventListener('click', () => {
+          appState.tema.mode = 'dark';
+          saveState();
+          applyTheme();
+        });
+
+        // Color pickers
+        const bindColor = (pickerId, hexId, field) => {
+          const p = document.getElementById(pickerId);
+          const h = document.getElementById(hexId);
+          p.addEventListener('input', () => {
+            appState.tema[field] = p.value;
+            h.value = p.value.toUpperCase();
+            saveState();
+            applyTheme();
+          });
+          h.addEventListener('change', () => {
+            if (/^#[0-9a-fA-F]{6}$/.test(h.value.trim())) {
+              appState.tema[field] = h.value.trim().toUpperCase();
+              p.value = appState.tema[field];
+              saveState();
+              applyTheme();
+            }
+          });
+        };
+        bindColor('primaryColorPicker', 'primaryColorHex', 'primary');
+        bindColor('accentColorPicker', 'accentColorHex', 'accent');
+
+        // Identity settings
+        document.getElementById('schoolNameInput').addEventListener('input', (e) => {
+          appState.sekolah = e.target.value.trim() || 'SMK ISTEK Tegal';
+          saveState();
+          document.getElementById('schoolTitle').textContent = `SIBEL ${appState.sekolah}`;
+        });
+        document.getElementById('timezoneSelect').addEventListener('change', (e) => {
+          appState.zonaWaktu = e.target.value;
+          saveState();
+          tickClock();
+          renderDashboardSchedule();
+        });
+
+        // Volume sync
+        const syncVol = (val) => {
+          const pct = Math.max(0, Math.min(100, Number(val)));
+          appState.audio.volume = pct / 100;
+          saveState();
+          document.getElementById('quickVolumeSlider').value = pct;
+          document.getElementById('quickVolumeLabel').textContent = `${pct}%`;
+          document.getElementById('audioVolumeRange').value = pct;
+          document.getElementById('audioVolumeLabel').textContent = `${pct}%`;
+        };
+        document.getElementById('quickVolumeSlider').addEventListener('input', e => syncVol(e.target.value));
+        document.getElementById('audioVolumeRange').addEventListener('input', e => syncVol(e.target.value));
+
+        document.getElementById('cooldownInput').addEventListener('change', e => {
+          appState.audio.cooldownDetik = Math.max(15, Math.min(180, Number(e.target.value) || 65));
+          saveState();
+          renderDashboardSchedule();
+        });
+        document.getElementById('fallbackWebAudioToggle').addEventListener('change', e => {
+          appState.audio.fallbackWebAudio = e.target.checked;
+          saveState();
+        });
+
+        // Manual Bell Buttons
+        document.querySelectorAll('.manual-bell-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playBell(btn.getAttribute('data-audio'), btn.getAttribute('data-label'), 'Manual');
+          });
+        });
+        document.getElementById('stopAudioBtn').addEventListener('click', stopCurrentAudio);
+        document.getElementById('stopAudioBtn2').addEventListener('click', stopCurrentAudio);
+        document.getElementById('newAudioFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          const lbl = document.getElementById('newAudioFileLabel');
+          if (lbl) lbl.textContent = file ? file.name : 'Pilih File MP3/WAV/OGG (Opsional)';
+        });
+        document.getElementById('cancelAudioEditBtn').addEventListener('click', resetCustomAudioForm);
+        document.getElementById('customAudioForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const editKey = document.getElementById('editAudioKey').value.trim();
+          const name = document.getElementById('newAudioName').value.trim();
+          const desc = document.getElementById('newAudioDesc').value.trim();
+          const synth = document.getElementById('newAudioSynth').value || 'bel_masuk';
+          const fileInput = document.getElementById('newAudioFileInput');
+          const file = fileInput && fileInput.files && fileInput.files[0];
+          if (!name) return;
+
+          const catalog = getAudioCatalog();
+          let targetKey = editKey;
+          if (editKey) {
+            const target = catalog.find(x => x.key === editKey);
+            if (target) {
+              target.name = name;
+              target.desc = desc;
+              target.synth = synth;
+            }
+          } else {
+            const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'audio';
+            targetKey = catalog.some(x => x.key === slug) ? `${slug}_${Date.now().toString().slice(-3)}` : slug;
+            catalog.push({ key: targetKey, name, desc, synth, custom: true });
+          }
+
+          if (file) {
+            try {
+              await saveAudioBlob(targetKey, file);
+            } catch (err) {
+              showToast('Nama audio tersimpan, tetapi gagal menyimpan file ke IndexedDB.', 'warning');
+            }
+          }
+
+          saveState();
+          await loadAllAudioBlobs();
+          renderAudioSelect();
+          renderDashboardSchedule();
+          renderCrudTable();
+          resetCustomAudioForm();
+          showToast(editKey ? `Audio "${name}" diperbarui.` : `Audio "${name}" ditambahkan ke Bank Suara.`, 'success');
+        });
+
+        // Dashboard Profile switch
+        document.getElementById('dashboardProfileSelect').addEventListener('change', (e) => {
+          appState.profilAktif = e.target.value;
+          editingProfileKey = e.target.value;
+          saveState();
+          renderProfileControls();
+          renderCrudTable();
+          renderDashboardSchedule();
+          tickClock();
+          showToast(`Profil aktif diubah ke ${appState.profilNames[appState.profilAktif] || appState.profilAktif}.`, 'info');
+        });
+
+        // CRUD Schedule Form
+        document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editScheduleId').value;
+          const waktu = document.getElementById('schedTime').value;
+          const label = document.getElementById('schedLabel').value.trim();
+          const audioKey = document.getElementById('schedAudio').value;
+          if (!waktu || !label) return;
+
+          if (!appState.profilJadwal[editingProfileKey]) appState.profilJadwal[editingProfileKey] = [];
+          if (editId) {
+            const target = appState.profilJadwal[editingProfileKey].find(x => x.id === editId);
+            if (target) {
+              target.waktu = waktu;
+              target.label = label;
+              target.audioKey = audioKey;
+            }
+            showToast('Jadwal berhasil diperbarui.', 'success');
+          } else {
+            appState.profilJadwal[editingProfileKey].push({
+              id: `bel-${Date.now()}`,
+              waktu,
+              label,
+              audioKey,
+              aktif: true
+            });
+            showToast('Jadwal baru ditambahkan.', 'success');
+          }
+          saveState();
+          resetScheduleForm();
+          renderCrudTable();
+          renderDashboardSchedule();
+        });
+        document.getElementById('cancelEditBtn').addEventListener('click', resetScheduleForm);
+
+        // Set Active Profile
+        document.getElementById('setActiveProfileBtn').addEventListener('click', () => {
+          appState.profilAktif = editingProfileKey;
+          saveState();
+          renderProfileControls();
+          renderDashboardSchedule();
+          tickClock();
+          showToast(`Profil "${appState.profilNames[editingProfileKey]}" sekarang aktif.`, 'success');
+        });
+
+        // Delete Profile
+        document.getElementById('deleteProfileBtn').addEventListener('click', () => {
+          const keys = Object.keys(appState.profilJadwal);
+          if (keys.length <= 1) {
+            showToast('Minimal harus ada satu profil jadwal.', 'warning');
+            return;
+          }
+          const name = appState.profilNames[editingProfileKey] || editingProfileKey;
+          openConfirm('Hapus Profil Jadwal', `Yakin ingin menghapus profil "${name}" beserta seluruh jadwalnya?`, () => {
+            delete appState.profilJadwal[editingProfileKey];
+            delete appState.profilNames[editingProfileKey];
+            const remaining = Object.keys(appState.profilJadwal);
+            if (appState.profilAktif === editingProfileKey) {
+              appState.profilAktif = remaining[0];
+            }
+            editingProfileKey = appState.profilAktif;
+            saveState();
+            renderProfileControls();
+            renderCrudTable();
+            renderDashboardSchedule();
+            showToast(`Profil "${name}" telah dihapus.`, 'info');
+          });
+        });
+
+        // Add Profile Modal
+        const profModal = document.getElementById('profileModal');
+        const closeProfModal = () => {
+          profModal.classList.add('hidden');
+          profModal.classList.remove('flex');
+        };
+        document.getElementById('addProfileBtn').addEventListener('click', () => {
+          document.getElementById('newProfileNameInput').value = '';
+          profModal.classList.remove('hidden');
+          profModal.classList.add('flex');
+          document.getElementById('newProfileNameInput').focus();
+        });
+        document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfModal);
+        document.getElementById('cancelProfileModalBtn').addEventListener('click', closeProfModal);
+        document.getElementById('confirmAddProfileBtn').addEventListener('click', () => {
+          const rawName = document.getElementById('newProfileNameInput').value.trim();
+          if (!rawName) return;
+          const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `profil-${Date.now()}`;
+          const finalKey = appState.profilJadwal[slug] ? `${slug}-${Date.now().toString().slice(-3)}` : slug;
+          appState.profilJadwal[finalKey] = [];
+          appState.profilNames[finalKey] = rawName;
+          editingProfileKey = finalKey;
+          saveState();
+          closeProfModal();
+          renderProfileControls();
+          renderCrudTable();
+          showToast(`Profil "${rawName}" dibuat.`, 'success');
+        });
+
+        // Export / Import
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImportFile(file);
+          e.target.value = '';
+        });
+
+        // PWA Files & GAS Sync
+        document.getElementById('downloadManifestBtn').addEventListener('click', downloadManifestFile);
+        document.getElementById('downloadSwBtn').addEventListener('click', downloadSwFile);
+        document.getElementById('downloadGasBtn').addEventListener('click', downloadGasFile);
+        document.getElementById('saveGasConfigBtn').addEventListener('click', async () => {
+          appState.sync.gasUrl = document.getElementById('gasUrlInput').value.trim();
+          appState.sync.apiKey = document.getElementById('gasApiKeyInput').value.trim();
+          appState.sync.intervalDetik = Number(document.getElementById('syncIntervalSelect').value) || 60;
+          appState.sync.autoSync = document.getElementById('autoSyncToggle').checked;
+          appState.sync.autoPush = document.getElementById('autoPushToggle').checked;
+          saveState(true);
+          if (!appState.sync.gasUrl) {
+            renderSyncStatus('Belum dikonfigurasi', 'idle');
+            showToast('URL Apps Script dikosongkan.', 'info');
+            return;
+          }
+          await pullFromGAS(false);
+        });
+        document.getElementById('autoSyncToggle').addEventListener('change', (e) => {
+          appState.sync.autoSync = e.target.checked;
+          saveState(true);
+        });
+        document.getElementById('autoPushToggle').addEventListener('change', (e) => {
+          appState.sync.autoPush = e.target.checked;
+          saveState(true);
+        });
+        document.getElementById('syncIntervalSelect').addEventListener('change', (e) => {
+          appState.sync.intervalDetik = Number(e.target.value) || 60;
+          syncTickCounter = 0;
+          saveState(true);
+        });
+        document.getElementById('pullGasBtn').addEventListener('click', () => pullFromGAS(false));
+        document.getElementById('pushGasBtn').addEventListener('click', () => pushToGAS(false));
+        document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+          openConfirm('Reset ke Default', 'Seluruh jadwal dan tema akan dikembalikan ke data awal SMK ISTEK Tegal.', () => {
+            appState = cloneDeep(DEFAULT_STATE);
+            editingProfileKey = appState.profilAktif;
+            saveState();
+            applyTheme();
+            syncSettingsInputs();
+            renderProfileControls();
+            renderCrudTable();
+            renderDashboardSchedule();
+            showToast('Pengaturan dikembalikan ke default.', 'info');
+          });
+        });
+
+        // Simulasi Waktu
+        const startSim = (hhmmss) => {
+          const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(hhmmss.trim());
+          if (!match) {
+            showToast('Format waktu simulasi harus HH:MM:SS (mis. 07:14:55).', 'warning');
+            return;
+          }
+          const h = Number(match[1]);
+          const m = Number(match[2]);
+          const s = Number(match[3] || 0);
+          if (h > 23 || m > 59 || s > 59) {
+            showToast('Nilai jam/menit/detik tidak valid.', 'warning');
+            return;
+          }
+          ensureAudioContext();
+          const d = new Date();
+          d.setHours(h, m, s, 0);
+          simBaseTime = d.getTime();
+          simOffsetMs = Date.now();
+          document.getElementById('simBanner').classList.remove('hidden');
+          renderDashboardSchedule();
+          tickClock();
+          showToast(`Simulasi dimulai dari ${hhmmss}.`, 'info');
+        };
+        const stopSim = () => {
+          simBaseTime = null;
+          simOffsetMs = null;
+          document.getElementById('simBanner').classList.add('hidden');
+          renderDashboardSchedule();
+          tickClock();
+          showToast('Kembali ke waktu asli perangkat.', 'info');
+        };
+        document.getElementById('startSimBtn').addEventListener('click', () => {
+          startSim(document.getElementById('simTimeInput').value);
+        });
+        document.getElementById('stopSimBtn').addEventListener('click', stopSim);
+        document.getElementById('stopSimBannerBtn').addEventListener('click', stopSim);
+        document.querySelectorAll('.sim-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = btn.getAttribute('data-time');
+            document.getElementById('simTimeInput').value = t;
+            startSim(t);
+          });
+        });
+
+        // Logs
+        document.getElementById('clearLogBtn').addEventListener('click', () => {
+          logs = [];
+          saveLogs();
+          renderLogs();
+          showToast('Riwayat pemutaran bel dibersihkan.', 'info');
+        });
+
+        // Confirm Modal
+        document.getElementById('confirmModalCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+          const fn = pendingConfirmAction;
+          closeConfirm();
+          if (typeof fn === 'function') fn();
+        });
+
+        // Online/Offline listener
+        window.addEventListener('online', handleOnlineReconnect);
+        window.addEventListener('offline', () => {
+          renderConnectionStatus();
+          if (appState.sync && appState.sync.gasUrl) {
+            renderSyncStatus('Offline — memakai cache lokal', 'pending');
+          }
+        });
+      }
+
+      // ---------- Init ----------
+      function init() {
+        applyTheme();
+        renderThemePresets();
+        renderAudioSelect();
+        syncSettingsInputs();
+        renderProfileControls();
+        renderDashboardSchedule();
+        renderCrudTable();
+        renderLogs();
+        renderConnectionStatus();
+        loadAllAudioBlobs();
+        bindEvents();
+        tickClock();
+        if (tickTimer) clearInterval(tickTimer);
+        tickTimer = setInterval(tickClock, 1000);
+        if (navigator.onLine && appState.sync && appState.sync.gasUrl) {
+          if (appState.sync.pendingPush) {
+            pushToGAS(true);
+          } else if (appState.sync.autoSync) {
+            pullFromGAS(true);
+          }
+        }
+        refreshIcons();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
